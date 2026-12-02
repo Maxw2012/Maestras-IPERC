@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_prueba/controllers/dispositivo_ubicacion_controller.dart';
 import 'package:flutter_prueba/controllers/dispositivo_controller.dart';
-import 'package:flutter_prueba/controllers/ubicacion_controller.dart';
+// import 'package:flutter_prueba/controllers/ubicacion_controller.dart';
 import 'package:flutter_prueba/controllers/usuario_controller.dart';
 import 'package:flutter_prueba/core/utils/excel_exporter.dart';
 import 'package:flutter_prueba/widgets/responsive_filter_bar.dart';
@@ -78,7 +78,7 @@ class _DispositivoUbicacionListViewState
           .read<DispositivoUbicacionController>()
           .listar(inEstado: _estadoFiltro);
       context.read<DispositivoController>().listar();
-      context.read<UbicacionController>().listar();
+      // context.read<UbicacionController>().listar();
     });
   }
 
@@ -96,7 +96,7 @@ class _DispositivoUbicacionListViewState
   Future<void> _exportarExcel() async {
     final controller = context.read<DispositivoUbicacionController>();
     final dispositivoController = context.read<DispositivoController>();
-    final ubicacionController = context.read<UbicacionController>();
+    // final ubicacionController = context.read<UbicacionController>();
 
     if (controller.items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -132,12 +132,14 @@ class _DispositivoUbicacionListViewState
         } catch (e) {}
 
         String ubicacionNombre = '-';
+        /*
         try {
           final ubicacion = ubicacionController.ubicaciones.firstWhere(
             (u) => u.inUbicacion == item.inUbicacion,
           );
           ubicacionNombre = ubicacion.vcUbicacion;
         } catch (e) {}
+        */
 
         return [
           item.inDispositivoUbicacion?.toString() ?? '-',
@@ -191,8 +193,8 @@ class _DispositivoUbicacionListViewState
     final nombreUsuario = sesion != null
         ? '${sesion.vcPrimerNombre} ${sesion.vcApellidoPaterno}'.trim()
         : 'Usuario';
-    final ubicacionesDisponibles =
-        context.watch<UbicacionController>().ubicaciones;
+    final ubicacionesDisponibles = <dynamic>[];
+    // context.watch<UbicacionController>().ubicaciones;
 
     return Scaffold(
       appBar: AppBar(
@@ -372,10 +374,9 @@ class _DispositivoUbicacionListViewState
             ),
           ),
           Expanded(
-            child: Consumer3<DispositivoUbicacionController,
-                DispositivoController, UbicacionController>(
-              builder: (context, controller, dispositivoController,
-                  ubicacionController, child) {
+            child: Consumer2<DispositivoUbicacionController,
+                DispositivoController>(
+              builder: (context, controller, dispositivoController, child) {
                 if (controller.isLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
@@ -487,6 +488,7 @@ class _DispositivoUbicacionListViewState
 
                       // Buscar nombre de la ubicación
                       String ubicacionNombre = '-';
+                      /*
                       try {
                         final ubicacion =
                             ubicacionController.ubicaciones.firstWhere(
@@ -496,6 +498,7 @@ class _DispositivoUbicacionListViewState
                       } catch (e) {
                         // No encontrado
                       }
+                      */
 
                       return DataRow(
                         cells: [

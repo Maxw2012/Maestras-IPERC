@@ -12,16 +12,16 @@ class ControlIngresoView extends StatefulWidget {
 class _ControlIngresoViewState extends State<ControlIngresoView> {
   final List<Map<String, dynamic>> _tablas = [
     {
-      'titulo': 'Servicio',
+      'titulo': 'Familia',
       'icono': Icons.category,
       'color': const Color(0xFF0072C6),
-      'ruta': '/servicio',
+      'ruta': '/familia',
     },
     {
-      'titulo': 'Ubicación',
-      'icono': Icons.location_on,
+      'titulo': 'Equipo',
+      'icono': Icons.local_shipping,
       'color': const Color(0xFF00A300),
-      'ruta': '/ubicacion',
+      'ruta': '/equipo',
     },
     {
       'titulo': 'Dispositivo',
@@ -40,30 +40,6 @@ class _ControlIngresoViewState extends State<ControlIngresoView> {
       'icono': Icons.badge,
       'color': const Color(0xFF00ABA9),
       'ruta': '/acceso',
-    },
-    {
-      'titulo': 'Maestros',
-      'icono': Icons.list_alt,
-      'color': const Color(0xFFE3008C),
-      'ruta': '/maestro',
-    },
-    {
-      'titulo': 'Maestros Detalle',
-      'icono': Icons.view_list,
-      'color': const Color(0xFFF09609),
-      'ruta': '/maestro-detalle',
-    },
-    {
-      'titulo': 'Personal Externo',
-      'icono': Icons.people_outline,
-      'color': const Color(0xFF00A0B0),
-      'ruta': '/personal-externo',
-    },
-    {
-      'titulo': 'Reporte',
-      'icono': Icons.assessment,
-      'color': const Color(0xFF9C27B0),
-      'ruta': '/marcacion-reporte',
     },
   ];
 
@@ -100,7 +76,7 @@ class _ControlIngresoViewState extends State<ControlIngresoView> {
                 ),
                 const SizedBox(width: 16),
                 const Text(
-                  'Mantenimiento de Control de Ingreso',
+                  'Mantenimiento de IPERC digital',
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w300,

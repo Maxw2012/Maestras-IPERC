@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_prueba/controllers/dispositivo_ubicacion_controller.dart';
 import 'package:flutter_prueba/controllers/dispositivo_controller.dart';
-import 'package:flutter_prueba/controllers/ubicacion_controller.dart';
 import 'package:flutter_prueba/controllers/usuario_controller.dart';
 import 'package:flutter_prueba/models/dispositivo_ubicacion_model.dart';
 import 'package:provider/provider.dart';
@@ -152,7 +151,7 @@ class _DispositivoUbicacionFormViewState
   @override
   Widget build(BuildContext context) {
     final dispositivoController = context.watch<DispositivoController>();
-    final ubicacionController = context.watch<UbicacionController>();
+    // final ubicacionController = context.watch<UbicacionController>();
 
     return Dialog(
       child: Container(
@@ -241,6 +240,7 @@ class _DispositivoUbicacionFormViewState
                         validator: (value) =>
                             value == null ? 'Campo requerido' : null,
                       ),
+                      /*
                       const SizedBox(height: 16),
                       const Text('Ubicación *',
                           style: TextStyle(fontWeight: FontWeight.bold)),
@@ -266,6 +266,7 @@ class _DispositivoUbicacionFormViewState
                         validator: (value) =>
                             value == null ? 'Campo requerido' : null,
                       ),
+                      */
                       const SizedBox(height: 16),
                       const Text('Fecha Inicio *',
                           style: TextStyle(fontWeight: FontWeight.bold)),
