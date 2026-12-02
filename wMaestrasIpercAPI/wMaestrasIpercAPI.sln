@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.10.35004.147
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MCPMaestrasIperc", "D:\Obulnes\Maestras-IPERC\wMaestrasIpercAPI\MCPMaestrasIperc\MCPMaestrasIperc.csproj", "{13BE3BFF-BCEC-4242-962F-BAB0FFAB30D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "wMaestrasIpercAPI", "D:\Obulnes\Maestras-IPERC\wMaestrasIpercAPI\wMaestrasIpercAPI\wMaestrasIpercAPI.csproj", "{AE6B8B54-6044-4652-B151-6AB6523C6CFB}"
+EndProject
+Global
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {ADB30E02-B651-401A-8803-3AC590CEE1A4}
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{13BE3BFF-BCEC-4242-962F-BAB0FFAB30D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{13BE3BFF-BCEC-4242-962F-BAB0FFAB30D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{13BE3BFF-BCEC-4242-962F-BAB0FFAB30D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{13BE3BFF-BCEC-4242-962F-BAB0FFAB30D6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AE6B8B54-6044-4652-B151-6AB6523C6CFB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AE6B8B54-6044-4652-B151-6AB6523C6CFB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AE6B8B54-6044-4652-B151-6AB6523C6CFB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AE6B8B54-6044-4652-B151-6AB6523C6CFB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

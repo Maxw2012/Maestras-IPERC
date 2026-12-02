@@ -1,0 +1,1829 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es" ng-app="asistenciasApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Asistencias - Chinalco</title>
+    <link rel="icon" href="@Url.Content("~/Content/assets/favicon.ico")" sizes="16x16,32x32">
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/glyphicons.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/styles.css?v=27")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/home.css?v=27")" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- flatpickr: picker de fecha con formato forzado dd/mm/yyyy -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <script src="@Url.Content("~/Scripts/angular-1.5.9.js")"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <base href="@Url.Content("~/")">
+
+    
+</head>
+
+<body ng-controller="ConfiguracionCtrl as vm">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="@Url.Content("~/Content/assets/chinalco.png")" alt="Chinalco" class="sidebar-logo">
+            <div class="sidebar-brand">
+                <h2>Configuración</h2>
+                <p>Control de asistencias</p>
+            </div>
+        </div>
+        @*<nav class="sidebar-nav">
+            <button class="nav-btn active" data-tab="configuracion">
+                <span class="nav-text">Configuración</span>
+            </button>
+        </nav>*@
+    </aside>
+
+    <!-- Contenido principal -->
+    <div class="main-wrapper">
+        <main class="content">
+
+            <section id="tab-configuracion" class="tab-content">
+
+                <!-- Estado carga / error global -->
+                <div class="config-loading" ng-if="vm.cargando">
+                    <div class="spinner"></div>
+                    Cargando configuración…
+                </div>
+
+                <div class="config-error-banner" ng-if="vm.errorCarga">
+                    <span class="glyphicon glyphicon-warning-sign" aria-hidden="true"></span>
+                    No se pudo cargar la configuración: {{ vm.errorCarga }}
+                    <button class="btn btn-outline btn-sm" style="margin-left:.75rem" ng-click="vm.reintentar()">
+                        Reintentar
+                    </button>
+                </div>
+
+
+                <!-- ─── MENÚ DE PESTAÑAS ─── -->
+                <div class="admin-tabs" ng-if="!vm.cargando && !vm.errorCarga">
+                    <div class="admin-tabs-list">
+                        <button class="admin-tab"
+                                ng-class="{'active': vm.activeTab === 'configuracion'}"
+                                ng-click="vm.cambiarTab('configuracion')">
+                            <span class="glyphicon glyphicon-cog"></span>
+                            Configuración general
+                            <span class="badge-pending" ng-if="vm.changedCount() > 0">
+                                {{ vm.changedCount() }} sin guardar
+                            </span>
+                        </button>
+
+                        <button class="admin-tab"
+                                ng-class="{'active': vm.activeTab === 'feriados'}"
+                                ng-click="vm.cambiarTab('feriados')">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                            Feriados
+                            <span class="badge-count" ng-if="vm.feriados.length">{{ vm.feriados.length }}</span>
+                        </button>
+
+                        <button class="admin-tab"
+                                ng-class="{'active': vm.activeTab === 'trabajadores'}"
+                                ng-click="vm.cambiarTab('trabajadores')">
+                            <span class="glyphicon glyphicon-user"></span>
+                            Trabajadores
+                        </button>
+                    </div>
+
+                    <!-- Contexto global: año -->
+                    <div class="admin-tabs-context">
+                        <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
+                        <label for="anioSelector">Periodo</label>
+                        <select id="anioSelector" class="select-input"
+                                ng-model="vm.anioSeleccionado"
+                                ng-change="vm.cambiarAnio()">
+                            <option ng-repeat="a in vm.anios" value="{{ a }}">{{ a }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ─── PESTAÑA 1: CONFIGURACIÓN GENERAL ─── -->
+                <div class="config-section" ng-if="!vm.cargando && !vm.errorCarga && vm.activeTab === 'configuracion'">
+                    <h2>
+                        <span class="glyphicon glyphicon-cog" aria-hidden="true"></span>
+                        Configuración general
+                    </h2>
+
+                    <div class="settings-groups">
+                        <!-- 🕐 Horario de ingreso -->
+                        <div class="settings-group">
+                            <div class="settings-group-header">
+                                <span class="settings-group-icon">
+                                    <span class="glyphicon glyphicon-time" aria-hidden="true"></span>
+                                </span>
+                                <div class="settings-group-titles">
+                                    <h3>Horario de ingreso</h3>
+                                    <p>Si el trabajador marca después de la hora límite, se considera tardanza.</p>
+                                </div>
+                            </div>
+                            <div class="settings-group-body">
+                                <div class="setting-row">
+                                    <div class="setting-row-info">
+                                        <label class="setting-label">Límite general <span class="setting-required">*</span></label>
+                                        <p class="setting-desc">Se usa cuando la ubicación no tiene un límite específico.</p>
+                                    </div>
+                                    <div>
+                                        <div class="setting-time-row">
+                                            <input type="text" inputmode="numeric" maxlength="2" class="time-input" ng-class="{'input-error': vm.fieldErrors.horaLimite, 'field-changed': vm.isFieldDirty('horaLimite')}" placeholder="HH" autocomplete="off" ng-model="vm.form.horaLimiteHH" ng-blur="vm.onBlurTime('horaLimite','horaLimiteHH','horaLimiteMM')" ng-change="vm.onChangeTime('horaLimite','horaLimiteHH','horaLimiteMM')">
+                                            <span class="time-separator">:</span>
+                                            <input type="text" inputmode="numeric" maxlength="2" class="time-input" ng-class="{'input-error': vm.fieldErrors.horaLimite, 'field-changed': vm.isFieldDirty('horaLimite')}" placeholder="MM" autocomplete="off" ng-model="vm.form.horaLimiteMM" ng-blur="vm.onBlurTime('horaLimite','horaLimiteHH','horaLimiteMM')" ng-change="vm.onChangeTime('horaLimite','horaLimiteHH','horaLimiteMM')">
+                                        </div>
+                                        <p class="error-msg" ng-if="vm.fieldErrors.horaLimite">{{ vm.fieldErrors.horaLimite }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ⏱ Jornada laboral -->
+                        <div class="settings-group">
+                            <div class="settings-group-header">
+                                <span class="settings-group-icon">
+                                    <span class="glyphicon glyphicon-hourglass" aria-hidden="true"></span>
+                                </span>
+                                <div class="settings-group-titles">
+                                    <h3>Jornada laboral</h3>
+                                    <p>Minutos requeridos por día y ventana de almuerzo.</p>
+                                </div>
+                            </div>
+                            <div class="settings-group-body">
+                                <div class="setting-row">
+                                    <div class="setting-row-info">
+                                        <label class="setting-label">Horas de trabajo al día <span class="setting-required">*</span></label>
+                                        <p class="setting-desc">{{ vm.form.minutosRequeridos }} min — equivale a {{ vm.horasRequeridas() }} h.</p>
+                                    </div>
+                                    <div>
+                                        <div class="setting-time-row">
+                                            <input type="number" min="0" max="1440" step="30" class="time-input" ng-class="{'input-error': vm.fieldErrors.minutosRequeridos, 'field-changed': vm.isFieldDirty('minutosRequeridos')}" placeholder="480" autocomplete="off" ng-model="vm.form.minutosRequeridos" ng-blur="vm.onBlurMinutes()" ng-change="vm.onChangeMinutes()" style="width:72px">
+                                            <span class="time-separator">min</span>
+                                        </div>
+                                        <p class="error-msg" ng-if="vm.fieldErrors.minutosRequeridos">{{ vm.fieldErrors.minutosRequeridos }}</p>
+                                    </div>
+                                </div>
+
+                                <div class="setting-divider"></div>
+
+                                <div class="setting-row">
+                                    <div class="setting-row-info">
+                                        <label class="setting-label">Ventana de almuerzo</label>
+                                        <p class="setting-desc">Se descuenta del tiempo en oficina.</p>
+                                    </div>
+                                    <div>
+                                        <div class="setting-time-row">
+                                            <input type="text" inputmode="numeric" maxlength="2" class="time-input" ng-class="{'input-error': vm.fieldErrors.almuerzoInicio, 'field-changed': vm.isFieldDirty('almuerzoInicio')}" placeholder="HH" autocomplete="off" ng-model="vm.form.almuerzoInicioHH" ng-blur="vm.onBlurTime('almuerzoInicio','almuerzoInicioHH','almuerzoInicioMM')" ng-change="vm.onChangeTime('almuerzoInicio','almuerzoInicioHH','almuerzoInicioMM')">
+                                            <span class="time-separator">:</span>
+                                            <input type="text" inputmode="numeric" maxlength="2" class="time-input" ng-class="{'input-error': vm.fieldErrors.almuerzoInicio, 'field-changed': vm.isFieldDirty('almuerzoInicio')}" placeholder="MM" autocomplete="off" ng-model="vm.form.almuerzoInicioMM" ng-blur="vm.onBlurTime('almuerzoInicio','almuerzoInicioHH','almuerzoInicioMM')" ng-change="vm.onChangeTime('almuerzoInicio','almuerzoInicioHH','almuerzoInicioMM')">
+                                            <span class="time-separator" style="font-weight:400;color:var(--gray-400);">–</span>
+                                            <input type="text" inputmode="numeric" maxlength="2" class="time-input" ng-class="{'input-error': vm.fieldErrors.almuerzoFin, 'field-changed': vm.isFieldDirty('almuerzoFin')}" placeholder="HH" autocomplete="off" ng-model="vm.form.almuerzoFinHH" ng-blur="vm.onBlurTime('almuerzoFin','almuerzoFinHH','almuerzoFinMM')" ng-change="vm.onChangeTime('almuerzoFin','almuerzoFinHH','almuerzoFinMM')">
+                                            <span class="time-separator">:</span>
+                                            <input type="text" inputmode="numeric" maxlength="2" class="time-input" ng-class="{'input-error': vm.fieldErrors.almuerzoFin, 'field-changed': vm.isFieldDirty('almuerzoFin')}" placeholder="MM" autocomplete="off" ng-model="vm.form.almuerzoFinMM" ng-blur="vm.onBlurTime('almuerzoFin','almuerzoFinHH','almuerzoFinMM')" ng-change="vm.onChangeTime('almuerzoFin','almuerzoFinHH','almuerzoFinMM')">
+                                        </div>
+                                        <p class="error-msg" ng-if="vm.fieldErrors.almuerzoInicio">{{ vm.fieldErrors.almuerzoInicio }}</p>
+                                        <p class="error-msg" ng-if="vm.fieldErrors.almuerzoFin">{{ vm.fieldErrors.almuerzoFin }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 📅 Home Office -->
+                        <div class="settings-group">
+                            <div class="settings-group-header">
+                                <span class="settings-group-icon">
+                                    <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
+                                </span>
+                                <div class="settings-group-titles">
+                                    <h3>Home Office</h3>
+                                    <p>Día de la semana en que no marcar no cuenta como ausencia.</p>
+                                </div>
+                            </div>
+                            <div class="settings-group-body">
+                                <div class="setting-row">
+                                    <div class="setting-row-info">
+                                        <label class="setting-label">Día de Home Office</label>
+                                        <p class="setting-desc">Si el trabajador no marca en este día, no cuenta como ausencia.</p>
+                                    </div>
+                                    <select class="select-input virtual-day-select" ng-class="{'field-changed': vm.isFieldDirty('diaHomeOffice')}" ng-model="vm.form.diaHomeOffice">
+                                        <option value="0">Lunes</option>
+                                        <option value="1">Martes</option>
+                                        <option value="2">Miércoles</option>
+                                        <option value="3">Jueves</option>
+                                        <option value="4">Viernes</option>
+                                        <option value="5">Sábado</option>
+                                        <option value="6">Domingo</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer sticky -->
+                    <div class="sticky-footer" ng-if="vm.isDirty() || vm.saveErrorMsg">
+                        <div class="settings-msg err" ng-if="vm.saveErrorMsg">
+                            <span class="glyphicon glyphicon-warning-sign" aria-hidden="true"></span>
+                            {{ vm.saveErrorMsg }}
+                        </div>
+
+                        <div class="settings-msg" ng-if="vm.isDirty() && !vm.saveErrorMsg" style="color:#92400e;display:flex;align-items:center;gap:.4rem;">
+                            <span class="glyphicon glyphicon-record" style="color:#f59e0b;" aria-hidden="true"></span>
+                            {{ vm.changedCount() }} cambio{{ vm.changedCount() !== 1 ? 's' : '' }} sin guardar
+                        </div>
+
+                        <button class="btn btn-outline" ng-click="vm.descartar()" ng-disabled="vm.guardando">Descartar</button>
+                        <button class="btn btn-primary" ng-click="vm.guardar()" ng-disabled="vm.guardando">
+                            <span ng-if="!vm.guardando">Guardar cambios</span>
+                            <span ng-if="vm.guardando">Guardando…</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ─── PESTAÑA 2: FERIADOS ─── -->
+                <div id="feriadosSection" class="config-section" ng-if="!vm.cargando && !vm.errorCarga && vm.activeTab === 'feriados'">
+                    <h2>
+                        <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
+                        Feriados
+                    </h2>
+
+                    <div class="selection-controls" style="margin-bottom: 1rem; margin-top: 1rem; gap: 5px;">
+                        <button class="btn btn-primary" ng-click="vm.abrirModalFeriado()">
+                            <span class="glyphicon glyphicon-plus" aria-hidden="true"></span>
+                            Agregar feriado
+                        </button>
+
+                        <button class="btn btn-copy"
+                                ng-click="vm.abrirModalCopiarFeriados()"
+                                ng-disabled="!vm.feriados.length"
+                                title="Copia los feriados del año actual a otro año">
+                            <span class="glyphicon glyphicon-duplicate" aria-hidden="true"></span>
+                            Copiar a otro año
+                        </button>
+
+                        <button class="btn btn-delete-all"
+                                ng-click="vm.eliminarTodosFeriados()"
+                                ng-disabled="!vm.feriados.length || vm.eliminandoFeriados"
+                                title="Elimina todos los feriados del año seleccionado">
+                            <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                            <span ng-if="!vm.eliminandoFeriados">Eliminar todos</span>
+                            <span ng-if="vm.eliminandoFeriados">Eliminando…</span>
+                        </button>
+                    </div>
+
+                    <span class="empty-hint" ng-if="!vm.feriados.length">Sin feriados registrados.</span>
+
+                    <table class="config-table" ng-if="vm.feriados.length">
+                        <thead>
+                            <tr>
+                                <th style="width:130px;">Fecha</th>
+                                <th>Descripción</th>
+                                <th style="width:100px;text-align:right;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="f in vm.feriados">
+                                <td>{{ f.Fecha | date:'dd/MM/yyyy' }}</td>
+                                <td>{{ f.Descripcion || '—' }}</td>
+                                <td style="text-align:right;white-space:nowrap;">
+                                    <button class="btn-icon" title="Editar" ng-click="vm.abrirModalFeriado(f)">
+                                        <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
+                                    </button>
+                                    <button class="btn-icon" title="Eliminar" ng-click="vm.eliminarFeriado(f)">
+                                        <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ─── PESTAÑA 3: TRABAJADORES ─── -->
+                <div id="workerSelectionSection" class="config-section" ng-if="!vm.cargando && vm.activeTab === 'trabajadores'">
+                    <h2>
+                        <span class="glyphicon glyphicon-user" aria-hidden="true"></span>
+                        Trabajadores
+                    </h2>
+
+                    <div class="selection-controls" style="margin-top:1rem; margin-bottom:1rem">
+                        <div class="search-box-wrap">
+                            <div class="search-box">
+                                <span class="search-icon">
+                                    <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+                                </span>
+                                <input type="text" id="workerSearch" placeholder="Buscar trabajador..."
+                                       ng-model="vm.workerSearchText"
+                                       ng-change="vm.onWorkerSearchChange()"
+                                       ng-focus="vm.onWorkerSearchFocus()"
+                                       ng-blur="vm.onWorkerSearchBlur()"
+                                       ng-keydown="vm.onWorkerSearchKeydown($event)"
+                                       autocomplete="off">
+                            </div>
+
+                            <!-- Dropdown de resultados -->
+                            <div class="worker-search-dropdown"
+                                 ng-if="vm.workerSearchActive && (vm.workerSearchLoading || vm.workerSearchResults.length || (vm.workerSearchText && vm.workerSearchText.trim().length >= 2))">
+                                <div class="worker-search-loading" ng-if="vm.workerSearchLoading">
+                                    <span class="glyphicon glyphicon-refresh"></span> Buscando…
+                                </div>
+                                <div class="worker-search-item"
+                                     ng-repeat="p in vm.workerSearchResults"
+                                     ng-mousedown="vm.seleccionarTrabajador(p)">
+                                    <div class="worker-search-doc">{{ p.value || '—' }}</div>
+                                    <div class="worker-search-name">{{ p.label || '—' }}</div>
+                                </div>
+                                <div class="worker-search-empty"
+                                     ng-if="!vm.workerSearchLoading && !vm.workerSearchResults.length && vm.workerSearchText && vm.workerSearchText.trim().length >= 2">
+                                    Sin resultados para "{{ vm.workerSearchText }}"
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="personas-especiales" ng-if="vm.personasEspeciales.length">
+                        <h3 class="personas-especiales-title">
+                            <span class="glyphicon glyphicon-warning-sign"></span>
+                            Configuraciones vigentes en {{ vm.anioSeleccionado }}
+                            <span class="badge-count">{{ vm.personasEspeciales.length }}</span>
+                        </h3>
+
+                        <table class="config-table personas-especiales-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:130px;">Documento</th>
+                                    <th>Detalle</th>
+                                    <th style="width:220px; text-align:right;">Etiquetas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="p in vm.personasEspeciales"
+                                    ng-click="vm.abrirTrabajadorPorDni(p.documento)"
+                                    style="cursor:pointer;"
+                                    ng-class="{'row-loading': vm.cargandoDni === p.documento}">
+                                    <td>
+                                        <span class="persona-doc">{{ p.documento }}</span>
+                                        <span ng-if="vm.cargandoDni === p.documento" class="glyphicon glyphicon-refresh spin" aria-hidden="true"></span>
+                                    </td>
+                                    <td>
+                                        <span ng-if="p.enVentana" class="persona-detalle-bloque">
+                                            <span class="glyphicon glyphicon-log-in"></span>
+                                            Ingreso: {{ p.fechaIngreso | date:'dd/MM/yyyy' }}
+                                            <span ng-if="p.fechaSalida"> — Salida: {{ p.fechaSalida | date:'dd/MM/yyyy' }}</span>
+                                        </span>
+
+                                        <span ng-if="p.enVentana && p.enExcepcion" class="persona-detalle-sep">·</span>
+
+                                        <span ng-if="p.enExcepcion">
+                                            <span ng-repeat="exc in p.excepciones">
+                                                <span class="persona-detalle-bloque">
+                                                    <span class="glyphicon glyphicon-wrench"></span>
+                                                    {{ exc.motivo }}
+                                                    <span ng-if="exc.hora"> (límite {{ exc.hora }})</span>
+                                                    <span ng-if="exc.minutos != null"> ({{ exc.minutos }} min)</span>
+                                                </span>
+                                                <span ng-if="!$last" class="persona-detalle-sep">·</span>
+                                            </span>
+                                        </span>
+                                    </td>
+                                    <td style="text-align:right;white-space:nowrap;">
+                                        <span class="badge-tipo badge-nuevo-ingreso" ng-if="p.enVentana" title="Tiene ventana de actividad">
+                                            <span class="glyphicon glyphicon-log-in"></span> Nuevo ingreso
+                                        </span>
+                                        <span class="badge-tipo badge-excepcion" ng-if="p.enExcepcion" title="Tiene excepción individual">
+                                            <span class="glyphicon glyphicon-wrench"></span> Excepciones
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Modal Agregar/Editar Trabajador -->
+                <div id="addWorkerModal" class="modal" style="display:none;">
+                    <div class="modal-overlay" id="addWorkerModalOverlay" ng-click="vm.cerrarModalWorker()"></div>
+                    <div class="modal-content modal-add-worker">
+                        <div class="modal-header">
+                            <h3 id="workerModalTitle">{{ vm.workerForm.nombre ? 'Editar Trabajador' : 'Agregar Trabajador' }}</h3>
+                            <button class="modal-close" id="closeAddWorkerModal" ng-click="vm.cerrarModalWorker()">
+                                <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+
+                            <div class="form-group autocomplete-group" style="position:relative;">
+                                <label for="newWorkerName">Nombre completo</label>
+                                <div class="autocomplete-input-wrap">
+                                    <input type="text" id="newWorkerName"
+                                           class="modal-input"
+                                           ng-model="vm.workerForm.nombre"
+                                           ng-disabled="true">
+                                </div>
+                            </div>
+
+                            <div class="form-group autocomplete-group" style="position:relative;">
+                                <label for="newWorkerLocation">Ubicación</label>
+                                <input type="text" id="newWorkerLocation"
+                                       class="modal-input"
+                                       ng-model="vm.workerForm.ubicacion"
+                                       placeholder="—"
+                                       ng-disabled="true">
+                            </div>
+
+
+                            <!-- 🤰 MATERNIDAD -->
+                            <div class="form-group">
+                                <label class="maternity-toggle" for="workerMaternity">
+                                    <input type="checkbox" id="workerMaternity" ng-model="vm.workerForm.tieneMaternidad" ng-change="vm.toggleMaternidad()">
+                                    <span><span class="glyphicon glyphicon-heart" aria-hidden="true"></span> Maternidad — jornada de 7 h al día</span>
+                                </label>
+                            </div>
+
+                            <div class="form-group maternity-range-group" ng-if="vm.workerForm.tieneMaternidad" style="background:#f9fafb; padding:1rem; border-radius:8px; border:1px solid #e5e7eb;">
+                                <label style="margin-bottom:0.75rem;">Rangos de fechas (Año {{ vm.anioActual }})</label>
+                                <p class="setting-desc" style="margin-bottom:0.75rem;">Mientras la fecha esté dentro de un rango, la jornada exigida es de 7 h.</p>
+
+                                <div ng-repeat="rango in vm.workerForm.maternidadRangos" style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.5rem;">
+                                    <input type="text" class="modal-input" flatpickr-date ng-model="rango.desde" ng-class="{'input-error': vm.workerErrors.maternidad && rango.__cruce}" placeholder="dd/mm/aaaa" autocomplete="off" style="flex:1;">
+                                    <span class="text-muted">al</span>
+                                    <input type="text" class="modal-input" flatpickr-date ng-model="rango.hasta" ng-class="{'input-error': vm.workerErrors.maternidad && rango.__cruce}" placeholder="dd/mm/aaaa" autocomplete="off" style="flex:1;">
+                                    <button type="button" class="btn btn-outline btn-sm" ng-click="vm.eliminarRangoMaternidad($index)" title="Eliminar rango">
+                                        <span class="glyphicon glyphicon-trash text-danger"></span>
+                                    </button>
+                                </div>
+
+                                <button type="button" class="btn btn-outline btn-sm" ng-click="vm.agregarRangoMaternidad()" style="margin-top:0.5rem;">
+                                    <span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Agregar otro rango
+                                </button>
+                            </div>
+                            <p class="error-msg" ng-if="vm.workerErrors.maternidad">{{ vm.workerErrors.maternidad }}</p>
+
+                            <!-- 🕐 HORARIO ESPECIAL (EXCEPCIÓN) -->
+                            <label for="workerAdmissionDate">
+                                <div class="form-group">
+                                    <label class="maternity-toggle" for="workerEntryTime">
+                                        <input type="checkbox" id="workerEntryTime" ng-model="vm.workerForm.tieneHorarioEspecial">
+                                        <span><span class="glyphicon glyphicon-time" aria-hidden="true"></span> Horario especial (Excepción)</span>
+                                    </label>
+                                </div>
+
+                                <div class="form-group maternity-range-group" ng-if="vm.workerForm.tieneHorarioEspecial" style="background:#f9fafb; padding:1rem; border-radius:8px; border:1px solid #e5e7eb;">
+                                    <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+                                        <div style="flex:1;">
+                                            <label>Desde</label>
+                                            <input type="text" class="modal-input" flatpickr-date ng-model="vm.workerForm.excepcionDesde" placeholder="dd/mm/aaaa" autocomplete="off">
+                                        </div>
+                                        <div style="flex:1;">
+                                            <label>Hasta (opcional)</label>
+                                            <input type="text" class="modal-input" flatpickr-date ng-model="vm.workerForm.excepcionHasta" placeholder="dd/mm/aaaa" autocomplete="off">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group" style="margin-bottom:0;">
+                                        <label for="workerEntryTimeValue">Hora límite de ingreso</label>
+                                        <p class="setting-desc">Reemplaza al horario del sistema solo para clasificar P/T de esta persona.</p>
+                                        <input type="time" id="workerEntryTimeValue" class="modal-input entry-time-input" ng-model="vm.workerForm.excepcionHoraLimite">
+                                    </div>
+                                </div>
+                                <p class="error-msg" ng-if="vm.workerErrors.excepcion">{{ vm.workerErrors.excepcion }}</p>
+
+                                <!-- 📅 FECHAS DE INGRESO Y SALIDA -->
+                                <div class="form-group" style="margin-top: 1.5rem; border-top: 1px solid #e5e7eb; padding-top: 1rem;">
+                                    <label>Fechas en la compañía</label>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="workerAdmissionDate">Fecha de ingreso a la compañía</label>
+                                    <input type="text" id="workerAdmissionDate" class="modal-input" flatpickr-date ng-model="vm.workerForm.fechaIngreso" placeholder="dd/mm/aaaa" autocomplete="off">
+                                    <p class="setting-desc">Recorta el % de días efectivos desde esta fecha.</p>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="workerExitDate">Fecha de salida (opcional)</label>
+                                    <input type="text" id="workerExitDate" class="modal-input" flatpickr-date ng-model="vm.workerForm.fechaSalida" placeholder="dd/mm/aaaa" autocomplete="off">
+                                    <p class="setting-desc">Si la persona ya no está, el cálculo termina aquí.</p>
+                                </div>
+                                <p class="error-msg" ng-if="vm.workerErrors.ventana">{{ vm.workerErrors.ventana }}</p>
+
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" id="cancelAddWorkerBtn" ng-click="vm.cerrarModalWorker()">Cancelar</button>
+                            <button class="btn btn-primary" id="saveAddWorkerBtn"
+                                    ng-click="vm.guardarTrabajadorConfig()"
+                                    ng-disabled="vm.guardandoTrabajador">
+                                <span ng-if="!vm.guardandoTrabajador">Guardar cambios</span>
+                                <span ng-if="vm.guardandoTrabajador">Guardando…</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Feriado -->
+                <div id="feriadoModal" class="modal" style="display:none;">
+                    <div class="modal-overlay" ng-click="vm.cerrarModalFeriado()"></div>
+                    <div class="modal-content" style="max-width:420px;">
+                        <div class="modal-header">
+                            <h3>{{ vm.feriadoEditando ? 'Editar feriado' : 'Agregar feriado' }}</h3>
+                            <button class="modal-close" ng-click="vm.cerrarModalFeriado()">
+                                <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label for="feriadoFecha">Fecha <span class="setting-required">*</span></label>
+                                <input type="text" id="feriadoFecha" class="modal-input" ng-class="{'input-error': vm.feriadoErrors.fecha}" ng-model="vm.feriadoForm.fechaStr" ng-change="vm.feriadoErrors.fecha = ''" ng-disabled="vm.feriadoEditando" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off">
+                                <p class="error-msg" ng-if="vm.feriadoErrors.fecha">{{ vm.feriadoErrors.fecha }}</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="feriadoDesc">Descripción <span class="setting-required">*</span></label>
+                                <input type="text" id="feriadoDesc" class="modal-input" ng-class="{'input-error': vm.feriadoErrors.descripcion}" maxlength="200" placeholder="Ej. Año Nuevo" ng-model="vm.feriadoForm.descripcion" ng-change="vm.feriadoErrors.descripcion = ''" ng-keydown="vm.onFeriadoKeydown($event)">
+                                <p class="error-msg" ng-if="vm.feriadoErrors.descripcion">{{ vm.feriadoErrors.descripcion }}</p>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" ng-click="vm.cerrarModalFeriado()">Cancelar</button>
+                            <button class="btn btn-primary" ng-click="vm.guardarFeriado()" ng-disabled="vm.feriadoSaving">
+                                <span ng-if="!vm.feriadoSaving">Guardar</span>
+                                <span ng-if="vm.feriadoSaving">Guardando…</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="copiarFeriadosModal" class="modal" style="display:none;">
+                    <div class="modal-overlay" ng-click="vm.cerrarModalCopiarFeriados()"></div>
+                    <div class="modal-content" style="max-width:420px;">
+                        <div class="modal-header">
+                            <h3>
+                                Copiar feriados a otro año
+                            </h3>
+                            <button class="modal-close" ng-click="vm.cerrarModalCopiarFeriados()">
+                                <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <p style="font-size:.85rem; color:var(--gray-600); margin-bottom:1rem;">
+                                Se copiarán los <b>{{ vm.feriados.length }} feriados</b> del año
+                                <b>{{ vm.anioSeleccionado }}</b> al año destino (mismo día y mes).
+                                Los feriados que ya existan en esa fecha en el destino se actualizan.
+                            </p>
+
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="anioDestino">Año destino <span class="setting-required">*</span></label>
+                                <select id="anioDestino" class="select-input modal-input"
+                                        ng-model="vm.copiarFeriadosForm.anioDestino">
+                                    <option value="">— Selecciona un año —</option>
+                                    <option ng-repeat="a in vm.aniosDestino" value="{{ a }}">{{ a }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" ng-click="vm.cerrarModalCopiarFeriados()">Cancelar</button>
+                            <button class="btn btn-copy"
+                                    ng-click="vm.ejecutarCopiarFeriados()"
+                                    ng-disabled="!vm.copiarFeriadosForm.anioDestino || vm.copiandoFeriados">
+                                <span ng-if="!vm.copiandoFeriados">
+                                    <span class="glyphicon glyphicon-duplicate" aria-hidden="true"></span>
+                                    Copiar
+                                </span>
+                                <span ng-if="vm.copiandoFeriados">Copiando…</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================== ANGULAR MODULE ===================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            angular
+                .module('asistenciasApp', [])
+                .constant('API_KEY', 'FapjSDBh7Td18tdX0S5bwCawShxOh88eBzzPjrrbDQoIrIJIlWpdU6LuOeK45vqx6b0a3a0HE3H7tsHAcZDhfz9WQITJPJBbOIC1b7UqpJDPrtjXMPkRTmXLhp0LTLTZ')
+                .directive('flatpickrDate', FlatpickrDateDirective)
+                .controller('ConfiguracionCtrl', ConfiguracionCtrl);
+
+            FlatpickrDateDirective.$inject = ['$timeout'];
+
+            function FlatpickrDateDirective($timeout) {
+                return {
+                    restrict: 'A',
+                    require: 'ngModel',
+                    link: function (scope, elem, attrs, ngModel) {
+                        var input = elem[0];
+
+                        function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+                        // Date → "dd/mm/yyyy"  (para mostrar)
+                        function dateToStr(d) {
+                            if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+                            return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+                        }
+
+                        // "dd/mm/yyyy" (o Date) → Date  (para el modelo)
+                        function strToDate(s) {
+                            if (s == null || s === '') return null;
+                            if (s instanceof Date) return isNaN(s.getTime()) ? null : s;
+                            var m = String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+                            if (!m) return null;
+                            return new Date(+m[3], +m[2] - 1, +m[1]);
+                        }
+
+                        // Modelo (Date) ←→ Vista (string dd/mm/yyyy)
+                        ngModel.$formatters.push(dateToStr);
+                        ngModel.$parsers.push(strToDate);
+
+                        // Calendario
+                        var fp = flatpickr(input, {
+                            locale: 'es',
+                            dateFormat: 'd/m/Y',
+                            allowInput: true,
+                            disableMobile: false,
+                            onChange: function (dates, dateStr) {
+                                scope.$applyAsync(function () {
+                                    ngModel.$setViewValue(dateStr);
+                                });
+                            }
+                        });
+
+                        // Modelo cambia → actualiza input + flatpickr
+                        ngModel.$render = function () {
+                            var str = dateToStr(ngModel.$modelValue);
+                            input.value = str;
+                            if (str) fp.setDate(str, false);
+                            else fp.clear();
+                        };
+
+                        // Retry después del $digest (por ng-if / ng-repeat)
+                        $timeout(function () {
+                            var str = dateToStr(ngModel.$modelValue);
+                            input.value = str;
+                            if (str) fp.setDate(str, false);
+                            else fp.clear();
+                        }, 0);
+                    }
+                };
+            }
+
+            
+            ConfiguracionCtrl.$inject = ['$http', '$q', '$timeout', 'API_KEY'];
+
+            function ConfiguracionCtrl($http, $q, $timeout, API_KEY) {
+                var vm = this;
+
+                // ── ESTADO DE PESTAÑAS ─────────────────────────────────
+                vm.activeTab = 'configuracion'; // 'configuracion', 'feriados', 'trabajadores'
+                vm.cambiarTab = function (tab) {
+                    vm.activeTab = tab;
+                };
+
+                // ── AÑO ───────────────────────────────────────────────
+                var anioActual = new Date().getFullYear();
+                vm.anioSeleccionado = String(anioActual);   // sigue arrancando en el año actual
+                vm.anios = [];
+                for (var i = anioActual + 1; i >= anioActual - 4; i--) {
+                    vm.anios.push(String(i));
+                }
+
+                vm.cambiarAnio = function () {
+                    cargar();
+                };
+
+                // ── estado UI ──────────────────────────────────────────
+                vm.cargando = true;
+                vm.errorCarga = null;
+                vm.guardando = false;
+                vm.saveErrorMsg = '';
+                vm.fieldErrors = {};
+
+                // ── datos de BD (solo lectura) ─────────────────────────
+                vm.feriados = [];
+                vm.excepciones = [];
+                vm.ventanas = [];
+                vm.personasEspeciales = [];
+
+                // ── formulario editable ────────────────────────────────
+                vm.form = {
+                    horaLimiteHH: '08',
+                    horaLimiteMM: '15',
+                    minutosRequeridos: 480,
+                    almuerzoInicioHH: '12',
+                    almuerzoInicioMM: '00',
+                    almuerzoFinHH: '13',
+                    almuerzoFinMM: '00',
+                    diaHomeOffice: '4'
+                };
+
+                vm.originalForm = null;
+
+                // ── helpers ────────────────────────────────────────────
+                vm.horasRequeridas = function () {
+                    var h = (vm.form.minutosRequeridos / 60);
+                    return Math.round(h * 10) / 10;
+                };
+
+                function headers() {
+                    return { 'API_KEY': API_KEY, 'Content-Type': 'application/json' };
+                }
+
+                function splitHHmm(val) {
+                    if (!val) return { hh: '', mm: '' };
+                    var parts = String(val).split(':');
+                    return { hh: parts[0] || '', mm: parts[1] || '00' };
+                }
+
+                function joinHHmm(hh, mm) {
+                    var h = /^\d{1,2}$/.test(String(hh)) ? String(hh).padStart(2, '0') : '00';
+                    var m = /^\d{1,2}$/.test(String(mm)) ? String(mm).padStart(2, '0') : '00';
+                    return h + ':' + m;
+                }
+
+                function formatearFechaEntrada(v) {
+                    if (!v) return '';
+                    if (v instanceof Date && !isNaN(v.getTime())) {
+                        return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
+                    }
+                    var s = String(v);
+                    var idxT = s.indexOf('T');
+                    if (idxT > 0) return s.substring(0, idxT);
+                    var idxSpace = s.indexOf(' ');
+                    if (idxSpace > 0) return s.substring(0, idxSpace);
+                    return s.substring(0, 10);
+                }
+
+                // "2026-01-01" o "2026-01-01T00:00:00" → Date LOCAL (sin shift de zona horaria)
+                function isoToDate(v) {
+                    if (!v) return null;
+                    if (v instanceof Date && !isNaN(v.getTime())) return v;
+                    var m = String(v).substring(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                    if (!m) return null;
+                    return new Date(+m[1], +m[2] - 1, +m[3]);   // ← constructor LOCAL, no new Date("...")
+                }
+
+                // "07:15" o "07:15:00" → Date (base 1970-01-01, importa solo la hora)
+                function timeToDate(v) {
+                    if (!v) return null;
+                    if (v instanceof Date && !isNaN(v.getTime())) return v;
+                    var m = String(v).match(/^(\d{1,2}):(\d{2})/);
+                    if (!m) return null;
+                    var d = new Date(1970, 0, 1);
+                    d.setHours(+m[1], +m[2], 0, 0);
+                    return d;
+                }
+
+                // Date → "yyyy-mm-dd" (para enviar al backend)
+                function dateToIso(d) {
+                    if (!d) return '';
+                    if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+                    return d.getFullYear() + '-' +
+                        String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(d.getDate()).padStart(2, '0');
+                }
+
+                // Copia el día y mes de una fecha al año destino.
+                // Si el día no existe en ese año (29-feb → no bisiesto), usa el último día del mes.
+                function proyectarFechaAnio(fecha, anioDestino) {
+                    var mes = fecha.getMonth();
+                    var dia = fecha.getDate();
+                    var d = new Date(anioDestino, mes, dia);
+                    // Si el navegador "rodó" al siguiente mes, el día no existe en ese año
+                    if (d.getMonth() !== mes) return null;
+                    return d;
+                }
+
+                // Date → "HH:mm" (para enviar al backend)
+                function dateToTime(d) {
+                    if (!d) return '';
+                    if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+                    return String(d.getHours()).padStart(2, '0') + ':' +
+                        String(d.getMinutes()).padStart(2, '0');
+                }
+
+                function buscarCruceMaternidad(rangos) {
+                    // Normaliza: hasta=null → Infinity, nulls ya vienen filtrados por "Desde"
+                    var norm = rangos.map(function (r) {
+                        return {
+                            desde: r.desde.getTime(),
+                            hasta: r.hasta ? r.hasta.getTime() : Infinity
+                        };
+                    });
+
+                    for (var i = 0; i < norm.length; i++) {
+                        for (var j = i + 1; j < norm.length; j++) {
+                            // a.desde <= b.hasta && b.desde <= a.hasta
+                            if (norm[i].desde <= norm[j].hasta && norm[j].desde <= norm[i].hasta) {
+                                return { i: i, j: j };
+                            }
+                        }
+                    }
+                    return null;
+                }
+
+                function fechaIsoAStr(iso) {
+                    if (!iso) return '';
+                    var p = formatearFechaEntrada(iso).split('-');
+                    if (p.length !== 3) return '';
+                    return p[2] + '/' + p[1] + '/' + p[0];
+                }
+
+                function fechaStrAIso(str) {
+                    if (!str) return '';
+                    var m = String(str).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+                    if (!m) return '';
+                    var dia = parseInt(m[1], 10), mes = parseInt(m[2], 10), anio = parseInt(m[3], 10);
+                    if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return '';
+                    return anio + '-' + String(mes).padStart(2, '0') + '-' + String(dia).padStart(2, '0');
+                }
+
+                function actualizarConfiguracion(clave, valor) {
+                    return $http({
+                        method: 'POST',
+                        url: 'api/configuracion/actualizar',
+                        headers: headers(),
+                        data: { Clave: clave, Valor: String(valor) }
+                    });
+                }
+
+                function cfg(lista, clave) {
+                    var item = lista.filter(function (c) { return c.Clave === clave; })[0];
+                    return item ? item.Valor : null;
+                }
+
+                // ── validación ─────────────────────────────────────────
+                function validateTime(field, hhKey, mmKey) {
+                    var rawH = String(vm.form[hhKey] == null ? '' : vm.form[hhKey]).trim();
+                    var rawM = String(vm.form[mmKey] == null ? '' : vm.form[mmKey]).trim();
+                    if (!/^\d{1,2}$/.test(rawH)) { vm.fieldErrors[field] = 'Hora inválida (00–23)'; return false; }
+                    if (!/^\d{1,2}$/.test(rawM)) { vm.fieldErrors[field] = 'Minuto inválido (00–59)'; return false; }
+                    var h = parseInt(rawH, 10), m = parseInt(rawM, 10);
+                    if (h > 23) { vm.fieldErrors[field] = 'Hora inválida (00–23)'; return false; }
+                    if (m > 59) { vm.fieldErrors[field] = 'Minuto inválido (00–59)'; return false; }
+                    delete vm.fieldErrors[field];
+                    return true;
+                }
+
+                function validateMinutes() {
+                    var n = Number(vm.form.minutosRequeridos);
+                    if (!isFinite(n) || Math.floor(n) !== n) { vm.fieldErrors.minutosRequeridos = 'Debe ser un número entero'; return false; }
+                    if (n < 0 || n > 1440) { vm.fieldErrors.minutosRequeridos = 'Debe estar entre 0 y 1440'; return false; }
+                    delete vm.fieldErrors.minutosRequeridos;
+                    return true;
+                }
+
+                vm.onBlurTime = function (field, hhKey, mmKey) { validateTime(field, hhKey, mmKey); };
+                vm.onBlurMinutes = function () { validateMinutes(); };
+                vm.onChangeTime = function (field, hhKey, mmKey) {
+                    vm.saveErrorMsg = '';
+                    if (vm.fieldErrors[field]) validateTime(field, hhKey, mmKey);
+                };
+                vm.onChangeMinutes = function () {
+                    vm.saveErrorMsg = '';
+                    if (vm.fieldErrors.minutosRequeridos) validateMinutes();
+                };
+
+                vm.isDirty = function () {
+                    if (!vm.originalForm) return false;
+                    return JSON.stringify(vm.form) !== JSON.stringify(vm.originalForm);
+                };
+
+                function toastOk(title) {
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: title, showConfirmButton: false, timer: 2000, timerProgressBar: true });
+                }
+                function toastWarn(title) {
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'warning', title: title, showConfirmButton: false, timer: 2800, timerProgressBar: true });
+                }
+                function toastErr(title) {
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: title, showConfirmButton: false, timer: 5000, timerProgressBar: true });
+                }
+
+                vm.isFieldDirty = function (key) {
+                    if (!vm.originalForm) return false;
+                    var o = vm.originalForm, f = vm.form;
+                    switch (key) {
+                        case 'horaLimite': return joinHHmm(f.horaLimiteHH, f.horaLimiteMM) !== joinHHmm(o.horaLimiteHH, o.horaLimiteMM);
+                        case 'almuerzoInicio': return joinHHmm(f.almuerzoInicioHH, f.almuerzoInicioMM) !== joinHHmm(o.almuerzoInicioHH, o.almuerzoInicioMM);
+                        case 'almuerzoFin': return joinHHmm(f.almuerzoFinHH, f.almuerzoFinMM) !== joinHHmm(o.almuerzoFinHH, o.almuerzoFinMM);
+                        case 'minutosRequeridos': return String(f.minutosRequeridos) !== String(o.minutosRequeridos);
+                        case 'diaHomeOffice': return String(f.diaHomeOffice) !== String(o.diaHomeOffice);
+                        default: return false;
+                    }
+                };
+
+                vm.changedCount = function () {
+                    var n = 0;
+                    ['horaLimite', 'almuerzoInicio', 'almuerzoFin', 'minutosRequeridos', 'diaHomeOffice'].forEach(function (k) { if (vm.isFieldDirty(k)) n++; });
+                    return n;
+                };
+
+                vm.descartar = function () {
+                    if (!vm.originalForm) return;
+                    $q.when(Swal.fire({
+                        title: '¿Descartar cambios?',
+                        text: 'Se perderán los cambios sin guardar.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Sí, descartar',
+                        cancelButtonText: 'Cancelar',
+                        confirmButtonColor: '#dc2626'
+                    })).then(function (r) {
+                        if (r.isConfirmed) {
+                            vm.form = angular.copy(vm.originalForm);
+                            vm.fieldErrors = {};
+                            vm.saveErrorMsg = '';
+                        }
+                    });
+                };
+
+                // ── CARGA ──────────────────────────────────────────────
+                function cargar(opts) {
+                    opts = opts || {};
+                    if (!opts.silencioso) {
+                        vm.cargando = true;
+                    }
+                    vm.errorCarga = null;
+                    var anio = vm.anioSeleccionado;
+
+                    return $http({
+                        method: 'GET',
+                        url: 'api/configuracion/leer?anio=' + anio,
+                        headers: headers()
+                    })
+                        .then(function (res) {
+                            var data = res.data;
+                            if (!data || !(data.IsSuccessful || data.success)) {
+                                vm.errorCarga = (data && (data.Message || data.message)) || 'Respuesta inesperada del servidor.';
+                                return false;
+                            }
+
+                            var d = data.Data || data.data || {};
+                            vm.feriados = d.Feriados || [];
+                            vm.excepciones = d.Excepciones || [];
+                            vm.ventanas = d.Ventanas || [];
+
+                            var lista = d.Configuracion || [];
+                            var hl = splitHHmm(cfg(lista, 'HoraLimite'));
+                            var ai = splitHHmm(cfg(lista, 'AlmuerzoInicio'));
+                            var af = splitHHmm(cfg(lista, 'AlmuerzoFin'));
+                            var min = cfg(lista, 'MinutosRequeridos');
+                            var dia = cfg(lista, 'DiaHomeOffice');
+
+                            vm.form.horaLimiteHH = hl.hh;
+                            vm.form.horaLimiteMM = hl.mm;
+                            vm.form.almuerzoInicioHH = ai.hh;
+                            vm.form.almuerzoInicioMM = ai.mm;
+                            vm.form.almuerzoFinHH = af.hh;
+                            vm.form.almuerzoFinMM = af.mm;
+                            vm.form.minutosRequeridos = min != null ? parseInt(min, 10) : 480;
+                            vm.form.diaHomeOffice = dia != null ? String(dia) : '4';
+
+                            vm.originalForm = angular.copy(vm.form);
+                            construirPersonasEspeciales();
+                            return true;
+                        })
+                        .catch(function (err) {
+                            var msg = (err && err.data && err.data.message) || (err && err.statusText) || 'Error de red.';
+                            vm.errorCarga = msg;
+                            return false;
+                        })
+                        .finally(function () {
+                            if (!opts.silencioso) {
+                                vm.cargando = false;
+                            }
+                        });
+                }
+
+                // ── GUARDAR ────────────────────────────────────────────
+                vm.guardar = function () {
+                    var ok = validateTime('horaLimite', 'horaLimiteHH', 'horaLimiteMM')
+                        && validateTime('almuerzoInicio', 'almuerzoInicioHH', 'almuerzoInicioMM')
+                        && validateTime('almuerzoFin', 'almuerzoFinHH', 'almuerzoFinMM')
+                        && validateMinutes();
+
+                    if (!ok) { toastWarn('Revisa los campos marcados en rojo'); return; }
+
+                    vm.guardando = true;
+                    vm.saveErrorMsg = '';
+
+                    var configuraciones = [];
+                    if (vm.isFieldDirty('horaLimite')) configuraciones.push({ Clave: 'HoraLimite', Valor: joinHHmm(vm.form.horaLimiteHH, vm.form.horaLimiteMM) });
+                    if (vm.isFieldDirty('almuerzoInicio')) configuraciones.push({ Clave: 'AlmuerzoInicio', Valor: joinHHmm(vm.form.almuerzoInicioHH, vm.form.almuerzoInicioMM) });
+                    if (vm.isFieldDirty('almuerzoFin')) configuraciones.push({ Clave: 'AlmuerzoFin', Valor: joinHHmm(vm.form.almuerzoFinHH, vm.form.almuerzoFinMM) });
+                    if (vm.isFieldDirty('minutosRequeridos')) configuraciones.push({ Clave: 'MinutosRequeridos', Valor: String(Math.floor(Number(vm.form.minutosRequeridos))) });
+                    if (vm.isFieldDirty('diaHomeOffice')) configuraciones.push({ Clave: 'DiaHomeOffice', Valor: String(vm.form.diaHomeOffice) });
+
+                    if (!configuraciones.length) return;
+
+                    var solicitudes = configuraciones.map(function (c) {
+                        return actualizarConfiguracion(c.Clave, c.Valor)
+                            .then(function (res) {
+                                var data = res.data || {};
+                                if (data.IsSuccessful === false || data.success === false) {
+                                    return $q.reject({ clave: c.Clave, msg: data.Message || data.message || 'respuesta no exitosa' });
+                                }
+                                return true;
+                            })
+                            .catch(function (err) {
+                                if (err && err.clave) return $q.reject(err);
+                                var data = (err && err.data) || {};
+                                return $q.reject({ clave: c.Clave, msg: data.Message || data.message || err.statusText || 'Error de red' });
+                            });
+                    });
+
+                    $q.all(solicitudes)
+                        .then(function () {
+                            vm.originalForm = angular.copy(vm.form);
+                            vm.saveErrorMsg = '';
+                            toastOk('Configuración guardada');
+                        })
+                        .catch(function (err) {
+                            vm.saveErrorMsg = 'Error al guardar "' + err.clave + '": ' + err.msg;
+                            toastErr(err.clave + ': ' + err.msg);
+                        })
+                        .finally(function () {
+                            vm.guardando = false;
+                        });
+                };
+
+                vm.reintentar = function () { cargar(); };
+
+                // ── feriados: estado del modal ─────────────────────────
+                vm.feriadoForm = { fechaStr: '', descripcion: '' };
+                vm.feriadoErrors = {};
+                vm.feriadoEditando = null;
+                vm.feriadoSaving = false;
+
+                function abrirModalFeriadoDOM() {
+                    var el = document.getElementById('feriadoModal');
+                    el.style.display = 'flex';
+
+                    setTimeout(function () {
+                        var input = document.getElementById('feriadoFecha');
+                        if (input._flatpickr) input._flatpickr.destroy();
+                        if (!vm.feriadoEditando && typeof flatpickr !== 'undefined') {
+                            flatpickr(input, {
+                                locale: 'es', dateFormat: 'd/m/Y', allowInput: true,
+                                disableMobile: false, defaultDate: vm.feriadoForm.fechaStr || null
+                            });
+                        }
+                        var target = vm.feriadoEditando ? document.getElementById('feriadoDesc') : input;
+                        if (target) target.focus();
+                    }, 80);
+                }
+
+                function cerrarModalFeriadoDOM() {
+                    var input = document.getElementById('feriadoFecha');
+                    if (input && input._flatpickr) input._flatpickr.destroy();
+                    document.getElementById('feriadoModal').style.display = 'none';
+                }
+
+                vm.abrirModalFeriado = function (feriadoExistente) {
+                    vm.feriadoErrors = {};
+                    if (feriadoExistente) {
+                        vm.feriadoEditando = feriadoExistente;
+                        vm.feriadoForm.fechaStr = fechaIsoAStr(feriadoExistente.Fecha);
+                        vm.feriadoForm.descripcion = feriadoExistente.Descripcion || '';
+                    } else {
+                        vm.feriadoEditando = null;
+                        vm.feriadoForm.fechaStr = '';
+                        vm.feriadoForm.descripcion = '';
+                    }
+                    abrirModalFeriadoDOM();
+                };
+
+                vm.cerrarModalFeriado = function () {
+                    cerrarModalFeriadoDOM();
+                    vm.feriadoEditando = null;
+                    vm.feriadoErrors = {};
+                };
+
+                vm.onFeriadoKeydown = function (e) {
+                    if (e.key === 'Enter') { e.preventDefault(); vm.guardarFeriado(); }
+                };
+
+                vm.guardarFeriado = function () {
+                    if (vm.feriadoSaving) return;
+                    vm.feriadoErrors = {};
+
+                    if (!vm.feriadoForm.fechaStr) vm.feriadoErrors.fecha = 'La fecha es obligatoria.';
+                    else if (!/^\d{2}\/\d{2}\/\d{4}$/.test(vm.feriadoForm.fechaStr)) vm.feriadoErrors.fecha = 'Formato inválido. Usa dd/mm/aaaa.';
+                    if (!vm.feriadoForm.descripcion || !vm.feriadoForm.descripcion.trim()) vm.feriadoErrors.descripcion = 'La descripción es obligatoria.';
+
+                    if (Object.keys(vm.feriadoErrors).length) { toastWarn('Revisa los campos del feriado'); return; }
+
+                    var fechaParaEnviar = fechaStrAIso(vm.feriadoForm.fechaStr);
+                    if (!fechaParaEnviar) { vm.feriadoErrors.fecha = 'Fecha inválida.'; return; }
+
+                    if (!vm.feriadoEditando) {
+                        var existe = vm.feriados.some(function (f) { return formatearFechaEntrada(f.Fecha) === fechaParaEnviar; });
+                        if (existe) { vm.feriadoErrors.fecha = 'Ya existe un feriado para esa fecha.'; return; }
+                    }
+
+                    vm.feriadoSaving = true;
+                    $http({
+                        method: 'POST', url: 'api/configuracion/feriado/upsert', headers: headers(),
+                        data: { Fecha: fechaParaEnviar, Descripcion: vm.feriadoForm.descripcion.trim() }
+                    }).then(function (res) {
+                            var data = res.data || {};
+                            if (data.IsSuccessful === false || data.success === false) throw { msg: data.Message || data.message || 'No se pudo guardar' };
+                            var feriado = data.Data || data.data;
+                            if (!feriado) throw { msg: 'Respuesta vacía del servidor' };
+
+                            var newDate = formatearFechaEntrada(feriado.Fecha);
+                            var idx = -1;
+                            for (var i = 0; i < vm.feriados.length; i++) {
+                                if (formatearFechaEntrada(vm.feriados[i].Fecha) === newDate) { idx = i; break; }
+                            }
+                            if (idx >= 0) vm.feriados[idx] = feriado; else vm.feriados.push(feriado);
+                            vm.feriados.sort(function (a, b) { return new Date(a.Fecha) - new Date(b.Fecha); });
+
+                            vm.cerrarModalFeriado();
+                            toastOk('Feriado guardado');
+                        })
+                        .catch(function (err) {
+                            var msg = (err && err.data && (err.data.Message || err.data.message)) || (err && err.msg) || (err && err.statusText) || 'Error al guardar feriado';
+                            toastErr(msg);
+                        })
+                        .finally(function () { vm.feriadoSaving = false; });
+                };
+
+                vm.eliminarFeriado = function (feriado) {
+                    var fechaLabel = new Date(feriado.Fecha).toLocaleDateString('es-PE');
+                    var descLabel = (feriado.Descripcion || '').trim() || '—';
+                    var fechaStr = formatearFechaEntrada(feriado.Fecha);
+                    var hoy = new Date();
+                    var hoyStr = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+                    var esPasado = fechaStr < hoyStr;
+
+                    var titulo = esPasado ? '¿Eliminar feriado pasado?' : '¿Eliminar feriado?';
+                    var icono = esPasado ? 'error' : 'warning';
+                    var extra = esPasado ? '<br><small style="color:#b91c1c"><b>Al ser un feriado pasado, eliminarlo podría afectar el cálculo de los indicadores</b></small>' : '';
+
+                    $q.when(Swal.fire({
+                        title: titulo, html: '<b>' + fechaLabel + '</b><br>' + descLabel + extra, icon: icono,
+                        showCancelButton: true, confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar', confirmButtonColor: '#dc2626'
+                    })).then(function (r) {
+                        if (!r.isConfirmed) return;
+
+                        $http({ method: 'POST', url: 'api/configuracion/feriado/eliminar', headers: headers(), data: { Fecha: formatearFechaEntrada(feriado.Fecha) } })
+                            .then(function (res) {
+                                var data = res.data || {};
+                                if (data.IsSuccessful === false || data.success === false) throw { msg: data.Message || data.message || 'No se pudo eliminar' };
+                                var target = formatearFechaEntrada(feriado.Fecha);
+                                vm.feriados = vm.feriados.filter(function (f) { return formatearFechaEntrada(f.Fecha) !== target; });
+                                toastOk('Feriado eliminado');
+                            })
+                            .catch(function (err) {
+                                var msg = (err && err.data && (err.data.Message || err.data.message)) || (err && err.msg) || 'Error al eliminar feriado';
+                                toastErr(msg);
+                            });
+                    });
+                };
+
+                // ── copiar feriados (reutilizando feriado/upsert) ──
+                vm.copiarFeriadosForm = { anioDestino: '' };
+                vm.aniosDestino = [];
+                vm.copiandoFeriados = false;
+
+                vm.abrirModalCopiarFeriados = function () {
+                    if (!vm.feriados.length) return;
+
+                    vm.aniosDestino = (vm.anios || []).filter(function (a) {
+                        return a !== vm.anioSeleccionado;
+                    });
+                    vm.copiarFeriadosForm = { anioDestino: '' };
+
+                    document.getElementById('copiarFeriadosModal').style.display = 'flex';
+                };
+
+                vm.cerrarModalCopiarFeriados = function () {
+                    document.getElementById('copiarFeriadosModal').style.display = 'none';
+                    vm.copiarFeriadosForm = { anioDestino: '' };
+                };
+
+                vm.ejecutarCopiarFeriados = function () {
+                    if (vm.copiandoFeriados) return;
+                    var anioDestinoStr = vm.copiarFeriadosForm.anioDestino;
+                    if (!anioDestinoStr) return;
+
+                    var anioDestino = parseInt(anioDestinoStr, 10);
+                    var feriadosOrigen = vm.feriados.slice();
+
+                    var omitidos = [];
+                    var proyecciones = [];
+
+                    feriadosOrigen.forEach(function (f) {
+                        var fechaOrigen = new Date(f.Fecha);
+                        var fechaDestino = proyectarFechaAnio(fechaOrigen, anioDestino);
+
+                        if (!fechaDestino) {
+                            omitidos.push(f);
+                            return;
+                        }
+
+                        proyecciones.push({
+                            origen: f,
+                            fechaIso: dateToIso(fechaDestino)
+                        });
+                    });
+
+                    if (!proyecciones.length) {
+                        toastWarn('Ningún feriado se puede copiar a ' + anioDestino +
+                            ' (todos tienen fechas que no existen en ese año).');
+                        vm.cerrarModalCopiarFeriados();
+                        return;
+                    }
+
+                    vm.copiandoFeriados = true;
+
+                    var promesas = proyecciones.map(function (p) {
+                        return $http({
+                            method: 'POST',
+                            url: 'api/configuracion/feriado/upsert',
+                            headers: headers(),
+                            data: {
+                                Fecha: p.fechaIso,
+                                Descripcion: p.origen.Descripcion || null
+                            }
+                        }).then(
+                            function () { return { ok: true }; },
+                            function () { return { ok: false }; }
+                        );
+                    });
+
+                    $q.all(promesas).then(function (resultados) {
+                        var exitos = resultados.filter(function (r) { return r.ok; }).length;
+                        var fallos = resultados.length - exitos;
+
+                        var partes = [];
+                        if (exitos > 0) partes.push(exitos + ' copiados');
+                        if (fallos > 0) partes.push(fallos + ' fallaron');
+                        if (omitidos.length > 0) partes.push(omitidos.length + ' omitidos');
+
+                        var mensaje = partes.join(', ') + ' (de ' + feriadosOrigen.length + ')';
+
+                        if (fallos === 0 && omitidos.length === 0) {
+                            toastOk('Feriados copiados a ' + anioDestino);
+                        } else if (exitos === 0) {
+                            toastErr('No se pudo copiar ningún feriado: ' + mensaje);
+                        } else {
+                            toastWarn(mensaje);
+                        }
+
+                        // Si hubo omitidos, mostramos detalle
+                        if (omitidos.length > 0) {
+                            var detalles = omitidos.map(function (o) {
+                                return '• ' + (o.Descripcion || '(sin descripción)') +
+                                    ' → ' + fechaIsoAStr(o.Fecha) +
+                                    ' no existe en ' + anioDestino;
+                            }).join('\n');
+
+                            Swal.fire({
+                                icon: 'info',
+                                title: 'Feriados omitidos',
+                                html: '<div style="text-align:left;font-size:.85rem;">' +
+                                    'Estos feriados no se copiaron porque su fecha no existe en <b>' +
+                                    anioDestino + '</b>:<br><br>' +
+                                    detalles.replace(/\n/g, '<br>') +
+                                    '</div>',
+                                confirmButtonText: 'Entendido'
+                            });
+                        }
+
+                        vm.cerrarModalCopiarFeriados();
+                    })
+                        .finally(function () {
+                            vm.copiandoFeriados = false;
+                        });
+                };
+
+                vm.eliminandoFeriados = false;
+
+                vm.eliminarTodosFeriados = function () {
+                    if (vm.eliminandoFeriados || !vm.feriados.length) return;
+
+                    var hoy = new Date();
+                    var hoyStr = hoy.getFullYear() + '-' +
+                        String(hoy.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(hoy.getDate()).padStart(2, '0');
+
+                    // Clasificar: pasados (<hoy) vs futuros (>=hoy)
+                    var pasados = 0, futuros = 0;
+                    vm.feriados.forEach(function (f) {
+                        if (formatearFechaEntrada(f.Fecha) < hoyStr) pasados++;
+                        else futuros++;
+                    });
+
+                    var titulo, icono, html;
+
+                    if (pasados > 0) {
+                        // Hay feriados pasados → advertencia fuerte (mismo criterio que eliminar uno)
+                        titulo = '¿Eliminar todos los feriados del ' + vm.anioSeleccionado + '?';
+                        icono = 'error';
+                        html =
+                            '<b>' + vm.feriados.length + ' feriados</b> serán eliminados.<br>' +
+                            (futuros > 0
+                                ? '<small>' + futuros + ' futuro(s)</small><br>'
+                                : '') +
+                            '<small style="color:#b91c1c"><b>Se eliminarán ' + pasados + ' feriados pasados, lo que podría afectar el cálculo de los indicadores</b></small>';
+                    } else {
+                        // Todos futuros → advertencia normal
+                        titulo = '¿Eliminar todos los feriados del ' + vm.anioSeleccionado + '?';
+                        icono = 'warning';
+                        html =
+                            '<b>' + vm.feriados.length + ' feriados</b> serán eliminados.<br>' +
+                            '<small>Todos son de fechas futuras.</small>';
+                    }
+
+                    $q.when(Swal.fire({
+                        title: titulo,
+                        html: html,
+                        icon: icono,
+                        showCancelButton: true,
+                        confirmButtonText: 'Sí, eliminar todos',
+                        cancelButtonText: 'Cancelar',
+                        confirmButtonColor: '#dc2626'
+                    })).then(function (r) {
+                        if (!r.isConfirmed) return;
+
+                        var feriadosAEliminar = vm.feriados.slice();
+                        vm.eliminandoFeriados = true;
+
+                        var promesas = feriadosAEliminar.map(function (f) {
+                            return $http({
+                                method: 'POST',
+                                url: 'api/configuracion/feriado/eliminar',
+                                headers: headers(),
+                                data: { Fecha: formatearFechaEntrada(f.Fecha) }
+                            }).then(
+                                function () { return { ok: true }; },
+                                function () { return { ok: false }; }
+                            );
+                        });
+
+                        $q.all(promesas).then(function (resultados) {
+                            var exitos = resultados.filter(function (x) { return x.ok; }).length;
+                            var fallos = resultados.length - exitos;
+
+                            if (fallos === 0) {
+                                toastOk(exitos + ' feriado' + (exitos !== 1 ? 's' : '') + ' eliminado' + (exitos !== 1 ? 's' : ''));
+                            } else if (exitos === 0) {
+                                toastErr('No se pudo eliminar ningún feriado');
+                            } else {
+                                toastWarn(exitos + ' eliminados, ' + fallos + ' fallaron');
+                            }
+
+                            cargar({ silencioso: true });   // refresca tabla + badge del tab
+                        }).finally(function () {
+                            vm.eliminandoFeriados = false;
+                        });
+                    });
+                };
+
+                // ── búsqueda de trabajadores ──────────
+                vm.workerSearchText = '';
+                vm.guardandoTrabajador = false;
+                vm.workerErrors = {};
+                vm.workerSearchResults = [];
+                vm.workerSearchLoading = false;
+                vm.workerSearchActive = false;
+                var workerSearchTimer = null;
+
+                vm.onWorkerSearchChange = function () {
+                    vm.workerSearchActive = true;
+                    if (workerSearchTimer) { $timeout.cancel(workerSearchTimer); workerSearchTimer = null; }
+                    var q = (vm.workerSearchText || '').trim();
+                    if (q.length < 2) { vm.workerSearchResults = []; vm.workerSearchLoading = false; return; }
+                    workerSearchTimer = $timeout(function () { vm.buscarPersonalApi(q); }, 300);
+                };
+
+                vm.buscarPersonalApi = function (q) {
+                    vm.workerSearchLoading = true;
+                    $http({ method: 'GET', url: 'api/configuracion/buscar', headers: headers(), params: { vcBusqueda: q } })
+                        .then(function (res) {
+                            var data = res.data || {};
+                            var ok = data.success === true || data.IsSuccessful === true;
+                            var lista = ok ? (data.data || data.Data || []) : [];
+                            vm.workerSearchResults = lista.map(function (x) {
+                                return { value: x.Value || '', label: x.Label || '', location: x.Location|| '' , display: x.Display || '' };
+                            });
+                        })
+                        .catch(function (err) {
+                            console.error('[buscar] error:', err && err.status, err && err.data);
+                            vm.workerSearchResults = [];
+                        })
+                        .finally(function () { vm.workerSearchLoading = false; });
+                };
+
+                vm.onWorkerSearchFocus = function () {
+                    if (vm.workerSearchText && vm.workerSearchText.trim().length >= 2) vm.workerSearchActive = true;
+                };
+
+                vm.onWorkerSearchBlur = function () {
+                    $timeout(function () { vm.workerSearchActive = false; }, 180);
+                };
+
+                vm.onWorkerSearchKeydown = function (e) {
+                    if (e.key === 'Escape') { vm.workerSearchActive = false; vm.workerSearchResults = []; }
+                };
+
+                vm.cargandoDni = null;   // DNI de la fila que está cargando (para el spinner)
+
+                vm.abrirTrabajadorPorDni = function (dni) {
+                    if (!dni) return;
+                    if (vm.cargandoDni) return;                    // evita doble click
+
+                    vm.cargandoDni = dni;
+
+                    $http({
+                        method: 'GET',
+                        url: 'api/configuracion/buscar',
+                        headers: headers(),
+                        params: { vcBusqueda: dni }
+                    })
+                        .then(function (res) {
+                            var data = res.data || {};
+                            var ok = data.success === true || data.IsSuccessful === true;
+                            var lista = ok ? (data.data || data.Data || []) : [];
+
+                            // Prioriza coincidencia exacta por documento
+                            var encontrado = lista.filter(function (x) {
+                                return String(x.Value || '').trim() === String(dni).trim();
+                            })[0] || lista[0];
+
+                            if (!encontrado) {
+                                toastErr('No se encontraron datos del trabajador ' + dni + '.');
+                                return;
+                            }
+
+                            // Reutilizamos todo el flujo existente (cierra dropdown, reset, cargar restricciones, aplica y abre modal)
+                            vm.seleccionarTrabajador({
+                                value: encontrado.Value || '',
+                                label: encontrado.Label || '',
+                                location: encontrado.Location || '',
+                                display: encontrado.Display || ''
+                            });
+                        })
+                        .catch(function (err) {
+                            console.error('[abrirTrabajadorPorDni] error:', err && err.status, err && err.data);
+                            toastErr('No se pudo cargar el trabajador.');
+                        })
+                        .finally(function () {
+                            vm.cargandoDni = null;
+                        });
+                };
+
+                vm.seleccionarTrabajador = function (p) {
+                    vm.workerSearchActive = false;
+                    vm.workerSearchResults = [];
+                    vm.workerSearchText = '';
+
+                    var dni = p.value || '';
+
+                    vm.resetWorkerForm();
+                    vm.workerForm.dni = dni;
+                    vm.workerForm.nombre = p.label || '';
+                    vm.workerForm.ubicacion = p.location || '';
+
+                    cargar({ silencioso: true }).then(function (ok) {
+                        if (!ok) { toastErr('No se pudieron refrescar los datos. Intenta de nuevo.'); return; }
+
+                        aplicarDatosTrabajador(dni);
+
+                        cargarVacaciones(dni);
+
+                        var modal = document.getElementById('addWorkerModal');
+                        if (modal) modal.style.display = 'flex';
+                    });
+                };
+
+                // ── vacaciones: consulta al cargar una persona ─────────────
+                function cargarVacaciones(dni) {
+                    if (!dni) return;
+
+                    var anio = parseInt(vm.anioSeleccionado, 10) || new Date().getFullYear();
+
+                    console.log('[vacaciones] Consultando DNI=' + dni + ' · año=' + anio);
+
+                    $http({
+                        method: 'GET',
+                        url: 'api/configuracion/vacaciones',
+                        headers: headers(),
+                        params: { vcDocumento: dni, anio: anio }
+                    })
+                        .then(function (res) {
+                            var data = res.data || {};
+                            var ok = data.IsSuccessful === true || data.success === true;
+
+                            if (!ok) {
+                                console.warn('[vacaciones] Respuesta no exitosa:', data);
+                                return;
+                            }
+
+                            var lista = data.Data || data.data || [];
+
+                            console.log('[vacaciones] ' + dni + ' (' + anio + '):', lista);
+
+                            if (lista.length) {
+                                // Tabla resumen para que sea más legible en consola
+                                console.table(lista.map(function (v) {
+                                    return {
+                                        Solicitud: v.InSolicitudVacacion != null ? v.InSolicitudVacacion : v.inSolicitudVacacion,
+                                        Tipo: v.Tipo != null ? v.Tipo : v.tipo,
+                                        Periodo: v.VcPeriodo != null ? v.VcPeriodo : v.vcPeriodo,
+                                        Inicio: v.Inicio != null ? v.Inicio : v.inicio,
+                                        Final: v.Final != null ? v.Final : v.final,
+                                        Dias: v.InDias != null ? v.InDias : v.inDias,
+                                        Estado: v.Estado != null ? v.Estado : v.estado
+                                    };
+                                }));
+                            } else {
+                                console.info('[vacaciones] Sin vacaciones aprobadas para ' + dni + ' en ' + anio + '.');
+                            }
+                        })
+                        .catch(function (err) {
+                            console.error('[vacaciones] Error:', err && err.status, err && err.data);
+                        });
+                }
+
+                vm.cerrarModalWorker = function () {
+                    var el = document.getElementById('addWorkerModal');
+                    if (el) el.style.display = 'none';
+                    vm.resetWorkerForm();
+                };
+                
+                vm.resetWorkerForm = function () {
+                    vm.workerForm = {
+                        dni: '',
+                        nombre: '',
+                        ubicacion: '',
+                        area: '',
+                        tieneMaternidad: false,
+                        maternidadRangos: [],
+                        tieneHorarioEspecial: false,
+                        excepcionDesde: null,
+                        excepcionHasta: null,
+                        excepcionHoraLimite: null,
+                        fechaIngreso: null,
+                        fechaSalida: null
+                    };
+                };
+
+                function construirPersonasEspeciales() {
+                    var mapa = {};
+                    (vm.ventanas || []).forEach(function (v) {
+                        var doc = v.Documento;
+                        if (!doc) return;
+                        if (!mapa[doc]) mapa[doc] = { documento: doc, enVentana: false, enExcepcion: false, excepciones: [], _keys: {} };
+                        mapa[doc].enVentana = true;
+                        mapa[doc].fechaIngreso = v.FechaIngreso;
+                        mapa[doc].fechaSalida = v.FechaSalida;
+                        mapa[doc].observacionVentana = v.Observacion;
+                    });
+                    (vm.excepciones || []).forEach(function (e) {
+                        var doc = e.Documento;
+                        if (!doc) return;
+                        if (!mapa[doc]) mapa[doc] = { documento: doc, enVentana: false, enExcepcion: false, excepciones: [], _keys: {} };
+                        mapa[doc].enExcepcion = true;
+
+                        // Clave de agrupación: mismo motivo + misma hora + mismos minutos = 1 sola fila
+                        var key = (e.Motivo || '') + '|' + (e.HoraLimite || '') + '|' +
+                            (e.MinutosRequeridos != null ? e.MinutosRequeridos : '');
+
+                        if (!mapa[doc]._keys[key]) {
+                            mapa[doc]._keys[key] = true;
+                            mapa[doc].excepciones.push({
+                                motivo: e.Motivo || 'Excepción',
+                                hora: e.HoraLimite || null,
+                                minutos: e.MinutosRequeridos != null ? e.MinutosRequeridos : null
+                            });
+                        }
+                    });
+                    vm.personasEspeciales = Object.keys(mapa).map(function (k) {
+                        delete mapa[k]._keys;   // no se necesita en el template
+                        return mapa[k];
+                    }).sort(function (a, b) { return a.documento.localeCompare(b.documento); });
+                }
+
+                // Aplica excepciones y ventanas al formulario del trabajador por DNI
+                function aplicarDatosTrabajador(dni) {
+                    if (!dni) return;
+                    var key = String(dni).trim();
+
+                    // Todas las excepciones del DNI (puede haber N: varios rangos maternidad + 1 horario especial)
+                    var excepciones = (vm.excepciones || []).filter(function (e) {
+                        return String(e.Documento || '').trim() === key;
+                    });
+
+                    excepciones.forEach(function (exc) {
+                        // Regla: con HoraLimite → horario especial
+                        //        sin HoraLimite y con MinutosRequeridos → maternidad
+                        var esHorarioEspecial = !!exc.HoraLimite;
+                        var esMaternidad = !exc.HoraLimite && exc.MinutosRequeridos != null;
+
+                        if (esHorarioEspecial) {
+                            vm.workerForm.tieneHorarioEspecial = true;
+                            vm.workerForm.excepcionHoraLimite = timeToDate(exc.HoraLimite);
+                            vm.workerForm.excepcionDesde = isoToDate(exc.Desde);
+                            vm.workerForm.excepcionHasta = isoToDate(exc.Hasta);
+                        } else if (esMaternidad) {
+                            vm.workerForm.tieneMaternidad = true;
+                            vm.workerForm.maternidadRangos.push({
+                                desde: isoToDate(exc.Desde),
+                                hasta: isoToDate(exc.Hasta)
+                            });
+                        }
+                    });
+
+                    // ── Ventana ──
+                    var ven = (vm.ventanas || []).filter(function (v) {
+                        return String(v.Documento || '').trim() === key;
+                    })[0];
+
+                    if (ven) {
+                        vm.workerForm.fechaIngreso = isoToDate(ven.FechaIngreso);
+                        vm.workerForm.fechaSalida = isoToDate(ven.FechaSalida);
+                    }
+                }
+
+                // ── Configuración del Modal de Trabajador ────────────────────
+                vm.anioActual = vm.anioSeleccionado;
+
+                vm.workerForm = {
+                    dni: '',
+                    nombre: '',
+                    ubicacion: '',
+                    area: '',
+                    tieneMaternidad: false,
+                    maternidadRangos: [],
+                    tieneHorarioEspecial: false,
+                    excepcionDesde: null,
+                    excepcionHasta: null,
+                    excepcionHoraLimite: null,
+                    fechaIngreso: null,
+                    fechaSalida: null
+                };
+
+                vm.toggleMaternidad = function () {
+                    // Si se activa y no hay rangos, crea el primero
+                    if (vm.workerForm.tieneMaternidad && vm.workerForm.maternidadRangos.length === 0) {
+                        vm.workerForm.maternidadRangos.push({ desde: null, hasta: null });
+                    }
+                };
+
+                vm.agregarRangoMaternidad = function () {
+                    vm.workerForm.maternidadRangos.push({ desde: null, hasta: null });
+                };
+
+                vm.eliminarRangoMaternidad = function (index) {
+                    // Solo permite eliminar si hay más de 1 (o puedes permitir dejar 0)
+                    if (vm.workerForm.maternidadRangos.length > 1) {
+                        vm.workerForm.maternidadRangos.splice(index, 1);
+                    } else {
+                        vm.workerForm.maternidadRangos[0] = { desde: null, hasta: null }; // Limpia el último
+                    }
+                };
+
+                vm.guardarTrabajadorConfig = function () {
+                    if (vm.guardandoTrabajador) return;
+                    vm.workerErrors = {};
+
+                    var f = vm.workerForm;
+
+                    /* ── 1) Validaciones ───────────────────────────────────── */
+                    if (!f.dni) {
+                        toastErr('No hay trabajador seleccionado.');
+                        return;
+                    }
+
+                    if (f.tieneMaternidad) {
+                        var rangosConDesde = f.maternidadRangos.filter(function (r) { return !!r.desde; });
+
+                        if (!rangosConDesde.length) {
+                            vm.workerErrors.maternidad = 'Agrega al menos un rango con fecha "Desde".';
+                        } else {
+                            // 1) Hasta >= Desde en cada rango
+                            for (var i = 0; i < f.maternidadRangos.length; i++) {
+                                var r = f.maternidadRangos[i];
+                                if (r.desde && r.hasta && r.hasta < r.desde) {
+                                    vm.workerErrors.maternidad = 'Rango #' + (i + 1) + ': "Hasta" no puede ser menor a "Desde".';
+                                    break;
+                                }
+                            }
+
+                            // 2) Solapamiento entre rangos
+                            if (!vm.workerErrors.maternidad) {
+                                var cruce = buscarCruceMaternidad(rangosConDesde);
+                                if (cruce) {
+                                    vm.workerErrors.maternidad =
+                                        'Los rangos #' + (cruce.i + 1) + ' y #' + (cruce.j + 1) +
+                                        ' se cruzan. Ajusta las fechas para que no compartan días.';
+                                }
+                            }
+                        }
+                    }
+
+                    if (f.tieneHorarioEspecial) {
+                        if (!f.excepcionDesde) {
+                            vm.workerErrors.excepcion = 'Indica la fecha "Desde" del horario especial.';
+                        } else if (!f.excepcionHoraLimite) {
+                            vm.workerErrors.excepcion = 'Indica la hora límite de ingreso.';
+                        } else if (f.excepcionHasta && f.excepcionHasta < f.excepcionDesde) {
+                            vm.workerErrors.excepcion = '"Hasta" no puede ser menor a "Desde".';
+                        }
+                    }
+
+                    if (f.fechaIngreso && f.fechaSalida && f.fechaSalida < f.fechaIngreso) {
+                        vm.workerErrors.ventana = 'La fecha de salida no puede ser menor a la de ingreso.';
+                    }
+
+                    if (Object.keys(vm.workerErrors).length) {
+                        toastWarn('Revisa los campos marcados.');
+                        return;
+                    }
+
+                    /* ── 2) Construir excepciones ──────────────────────────── */
+                    var excepciones = [];
+
+                    // Maternidad: 1 fila por cada rango con "Desde"
+                    if (f.tieneMaternidad) {
+                        f.maternidadRangos.forEach(function (r) {
+                            if (!r.desde) return;
+                            excepciones.push({
+                                Desde: dateToIso(r.desde),
+                                Hasta: r.hasta ? dateToIso(r.hasta) : null,
+                                HoraLimite: null,
+                                MinutosRequeridos: 420,
+                                Motivo: 'Jornada reducida'
+                            });
+                        });
+                    }
+
+                    // Horario especial: 1 sola fila
+                    if (f.tieneHorarioEspecial) {
+                        excepciones.push({
+                            Desde: dateToIso(f.excepcionDesde),
+                            Hasta: f.excepcionHasta ? dateToIso(f.excepcionHasta) : null,
+                            HoraLimite: dateToTime(f.excepcionHoraLimite),
+                            MinutosRequeridos: null,
+                            Motivo: 'Horario especial'
+                        });
+                    }
+
+                    /* ── 3) Payload ────────────────────────────────────────── */
+                    var payload = {
+                        Documento: f.dni,
+                        FechaIngreso: dateToIso(f.fechaIngreso) || null,
+                        FechaSalida: dateToIso(f.fechaSalida) || null,
+                        Excepciones: excepciones
+                    };
+
+                    /* ── 4) POST ───────────────────────────────────────────── */
+                    vm.guardandoTrabajador = true;
+
+                    $http({
+                        method: 'POST',
+                        url: 'api/configuracion/trabajador/guardar',
+                        headers: headers(),
+                        data: payload
+                    })
+                        .then(function (res) {
+                            var data = res.data || {};
+                            if (data.IsSuccessful === false || data.success === false) {
+                                throw { msg: data.Message || data.message || 'No se pudo guardar' };
+                            }
+                            toastOk('Configuración del trabajador guardada');
+                            vm.cerrarModalWorker();
+                            cargar({ silencioso: true });   // refresca "personas especiales"
+                        })
+                        .catch(function (err) {
+                            var msg = (err && err.data && (err.data.Message || err.data.message))
+                                || (err && err.msg)
+                                || 'Error al guardar la configuración del trabajador';
+                            toastErr(msg);
+                        })
+                        .finally(function () {
+                            vm.guardandoTrabajador = false;
+                        });
+                };
+
+                window.addEventListener('beforeunload', function (e) {
+                    if (vm.isDirty()) { e.preventDefault(); e.returnValue = ''; }
+                });
+
+                // ── inicio ─────────────────────────────────────────────
+                cargar();
+            }
+
+        }());
+    </script>
+
+</body>
+</html>
