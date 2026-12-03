@@ -61,9 +61,11 @@
   <ItemGroup>
     <Content Include="DB\Queries\Equipo.sql" />
     <Content Include="DB\Queries\Familia.sql" />
+    <Compile Include="BO\BOFormulario.cs" />
     <Compile Include="BO\BOAuxiliares.cs" />
     <Compile Include="BO\BOEquipo.cs" />
     <Compile Include="DB\DBAuxiliares.cs" />
+    <Compile Include="DB\DBFormulario.cs" />
     <Compile Include="DB\DBEquipo.cs" />
     <Content Include="DB\Queries\Auxiliares.sql" />
     <Compile Include="Helpers\*.*" />
@@ -75,10 +77,12 @@
     <Compile Include="DB\DBConexion.cs" />
     <Compile Include="BO\BOFamilia.cs" />
     <Compile Include="Helpers\*.*" />
+    <Compile Include="TO\DTOs\DtoFormulario.cs" />
     <Compile Include="TO\DTOs\DtoEquipo.cs" />
     <Compile Include="TO\DTOs\DtoAuxiliares.cs" />
     <Compile Include="TO\DTOs\DtoFamilia.cs" />
     <Compile Include="TO\Infrastructure\ApiResponse.cs" />
+    <Content Include="DB\Queries\Formulario.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
