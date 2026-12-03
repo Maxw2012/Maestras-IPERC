@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 
-namespace wAsistencias.Areas.HelpPage.ModelDescriptions
+namespace MCPMaestrasIpercAPI.Areas.HelpPage.ModelDescriptions
 {
     internal static class ModelNameHelper
     {

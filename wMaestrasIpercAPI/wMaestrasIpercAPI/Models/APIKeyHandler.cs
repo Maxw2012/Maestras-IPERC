@@ -10,23 +10,23 @@ using System.Threading.Tasks;
 using System.Security.Claims;
 using System.IO;
 
-namespace wAsistencias.Models
+namespace MCPMaestrasIpercAPI.Models
 {
     /// <summary>
     /// DelegatingHandler que valida la cabecera HTTP "API_KEY" contra la clave estática
-    /// del proyecto wAsistencias (esquema SMCP: token estático / API Key, ver Q-BACK-003/008).
+    /// del proyecto MCPMaestrasIpercAPI (esquema SMCP: token estático / API Key, ver Q-BACK-003/008).
     /// Si la clave es válida, setea un ClaimsPrincipal con nombre "SMCP" en el hilo actual y en
     /// HttpContext.Current.User, que luego es validado por [Authorize(Users = "SMCP")] en los
     /// controllers de dominio. No implementa autenticación de usuario/sesión real: es, por diseño,
     /// el mecanismo de token estático acordado con el usuario (Q-BACK-003/008 RESUELTO).
     /// Renombrado 2026-09-04 (Q-BACK-015): namespace y nombre de constante alineados al dominio real
     /// de este proyecto (antes "Chinalco.Dispositivo.Web" / "xOutSystemApiKey", vestigio de otro
-    /// proyecto/dominio ajeno a wAsistencias). El VALOR literal de la clave se mantiene EXACTO,
+    /// proyecto/dominio ajeno a MCPMaestrasIpercAPI). El VALOR literal de la clave se mantiene EXACTO,
     /// sin mover a Web.config/AppSettings, por decisión explícita del usuario (Q-BACK-015 RESUELTO).
     /// </summary>
     public class APIKeyHandler : DelegatingHandler
     {
-        // Clave estática (API Key) del esquema de autenticación SMCP de wAsistencias.
+        // Clave estática (API Key) del esquema de autenticación SMCP de MCPMaestrasIpercAPI.
         // Valor hardcodeado a propósito, sin cambios respecto al original (Q-BACK-015 RESUELTO).
         private const string SmcpApiKeyEstatica = "FapjSDBh7Td18tdX0S5bwCawShxOh88eBzzPjrrbDQoIrIJIlWpdU6LuOeK45vqx6b0a3a0HE3H7tsHAcZDhfz9WQITJPJBbOIC1b7UqpJDPrtjXMPkRTmXLhp0LTLTZ";
 

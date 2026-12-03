@@ -1,7 +1,7 @@
 using System;
 using System.Reflection;
 
-namespace wAsistencias.Areas.HelpPage.ModelDescriptions
+namespace MCPMaestrasIpercAPI.Areas.HelpPage.ModelDescriptions
 {
     public interface IModelDocumentationProvider
     {

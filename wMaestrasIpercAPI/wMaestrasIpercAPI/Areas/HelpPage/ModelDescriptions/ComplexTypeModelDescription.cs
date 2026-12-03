@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace wAsistencias.Areas.HelpPage.ModelDescriptions
+namespace MCPMaestrasIpercAPI.Areas.HelpPage.ModelDescriptions
 {
     public class ComplexTypeModelDescription : ModelDescription
     {

@@ -3,7 +3,7 @@ using System.Text;
 using System.Web;
 using System.Web.Http.Description;
 
-namespace wAsistencias.Areas.HelpPage
+namespace MCPMaestrasIpercAPI.Areas.HelpPage
 {
     public static class ApiDescriptionExtensions
     {

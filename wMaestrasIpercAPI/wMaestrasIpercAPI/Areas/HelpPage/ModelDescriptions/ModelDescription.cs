@@ -1,6 +1,6 @@
 using System;
 
-namespace wAsistencias.Areas.HelpPage.ModelDescriptions
+namespace MCPMaestrasIpercAPI.Areas.HelpPage.ModelDescriptions
 {
     /// <summary>
     /// Describes a type model.

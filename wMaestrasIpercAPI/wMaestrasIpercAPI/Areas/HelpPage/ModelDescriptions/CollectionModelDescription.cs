@@ -1,4 +1,4 @@
-namespace wAsistencias.Areas.HelpPage.ModelDescriptions
+namespace MCPMaestrasIpercAPI.Areas.HelpPage.ModelDescriptions
 {
     public class CollectionModelDescription : ModelDescription
     {

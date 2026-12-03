@@ -5,9 +5,9 @@ using System.Reflection;
 using System.Web.Http.Controllers;
 using System.Web.Http.Description;
 using System.Xml.XPath;
-using wAsistencias.Areas.HelpPage.ModelDescriptions;
+using MCPMaestrasIpercAPI.Areas.HelpPage.ModelDescriptions;
 
-namespace wAsistencias.Areas.HelpPage
+namespace MCPMaestrasIpercAPI.Areas.HelpPage
 {
     /// <summary>
     /// A custom <see cref="IDocumentationProvider"/> that reads the API documentation from an XML documentation file.

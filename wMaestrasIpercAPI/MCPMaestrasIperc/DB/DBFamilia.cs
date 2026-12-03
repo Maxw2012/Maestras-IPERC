@@ -208,7 +208,9 @@ namespace MCPMaestrasIperc.DB
                 DtCreacion = oSqlR["dtCreacion"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(oSqlR["dtCreacion"]),
                 VcCrea = oSqlR["vcCrea"] == DBNull.Value ? string.Empty : oSqlR["vcCrea"].ToString(),
                 DtModificacion = oSqlR["dtModificacion"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(oSqlR["dtModificacion"]),
-                VcModifica = oSqlR["vcModifica"] == DBNull.Value ? string.Empty : oSqlR["vcModifica"].ToString()
+                VcModifica = oSqlR["vcModifica"] == DBNull.Value ? string.Empty : oSqlR["vcModifica"].ToString(),
+                VcClase = oSqlR["vcClase"] == DBNull.Value ? string.Empty : oSqlR["vcClase"].ToString(),
+                VcSubclase = oSqlR["vcSubclase"] == DBNull.Value ? string.Empty : oSqlR["vcSubclase"].ToString()
             };
         }
     }

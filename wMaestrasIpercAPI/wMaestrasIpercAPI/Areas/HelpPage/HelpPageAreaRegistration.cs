@@ -1,7 +1,7 @@
 using System.Web.Http;
 using System.Web.Mvc;
 
-namespace wAsistencias.Areas.HelpPage
+namespace MCPMaestrasIpercAPI.Areas.HelpPage
 {
     public class HelpPageAreaRegistration : AreaRegistration
     {

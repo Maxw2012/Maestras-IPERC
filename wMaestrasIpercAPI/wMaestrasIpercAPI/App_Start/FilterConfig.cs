@@ -1,7 +1,7 @@
 ﻿using System.Web;
 using System.Web.Mvc;
 
-namespace wAsistencias
+namespace MCPMaestrasIpercAPI
 {
     public class FilterConfig
     {

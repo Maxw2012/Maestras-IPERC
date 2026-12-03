@@ -11,10 +11,10 @@ using System.Net.Http.Headers;
 using System.Web.Http;
 using System.Web.Http.Controllers;
 using System.Web.Http.Description;
-using wAsistencias.Areas.HelpPage.ModelDescriptions;
-using wAsistencias.Areas.HelpPage.Models;
+using MCPMaestrasIpercAPI.Areas.HelpPage.ModelDescriptions;
+using MCPMaestrasIpercAPI.Areas.HelpPage.Models;
 
-namespace wAsistencias.Areas.HelpPage
+namespace MCPMaestrasIpercAPI.Areas.HelpPage
 {
     public static class HelpPageConfigurationExtensions
     {

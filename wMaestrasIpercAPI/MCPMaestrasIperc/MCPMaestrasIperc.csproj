@@ -59,12 +59,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="DB\Queries\crud.sql" />
     <Content Include="DB\Queries\Equipo.sql" />
     <Content Include="DB\Queries\Familia.sql" />
-    <Content Include="DB\Queries\Indicadores.sql" />
+    <Compile Include="BO\BOAuxiliares.cs" />
     <Compile Include="BO\BOEquipo.cs" />
+    <Compile Include="DB\DBAuxiliares.cs" />
     <Compile Include="DB\DBEquipo.cs" />
+    <Content Include="DB\Queries\Auxiliares.sql" />
     <Compile Include="Helpers\*.*" />
     <Compile Include="Properties\*.*" />
     <Compile Include="DB\DBConexion.cs">
@@ -75,6 +76,7 @@
     <Compile Include="BO\BOFamilia.cs" />
     <Compile Include="Helpers\*.*" />
     <Compile Include="TO\DTOs\DtoEquipo.cs" />
+    <Compile Include="TO\DTOs\DtoAuxiliares.cs" />
     <Compile Include="TO\DTOs\DtoFamilia.cs" />
     <Compile Include="TO\Infrastructure\ApiResponse.cs" />
   </ItemGroup>

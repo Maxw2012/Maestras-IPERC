@@ -65,7 +65,7 @@ GO
 
 
 -- ============================================================
--- GET ALL (con filtro opcional)
+-- GET ALL (con filtro opcional) + JOIN Clase/Subclase
 -- ============================================================
 CREATE OR ALTER PROCEDURE [dbo].[que_Familia_GetAll]
     @Buscar VARCHAR(100) = NULL
@@ -73,26 +73,32 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT inFamilia,
-           inSubclase,
-           inClase,
-           vcFamilia,
-           vcCodigoFamilia,
-           dtCreacion,
-           vcCrea,
-           dtModificacion,
-           vcModifica
-      FROM [BD_Activos].[dbo].[AFFamilia]
+    SELECT f.inFamilia,
+           f.inSubclase,
+           f.inClase,
+           f.vcFamilia,
+           f.vcCodigoFamilia,
+           f.dtCreacion,
+           f.vcCrea,
+           f.dtModificacion,
+           f.vcModifica,
+           c.vcClase        AS vcClase,
+           c.vcCodigoClase  AS vcCodigoClase,
+           s.vcSubclase     AS vcSubclase,
+           s.vcCodigoSubClase AS vcCodigoSubClase
+      FROM [BD_Activos].[dbo].[AFFamilia] f
+      LEFT JOIN [BD_Activos].[dbo].[AFClase]    c ON c.inClase    = f.inClase
+      LEFT JOIN [BD_Activos].[dbo].[AFSubclase] s ON s.inSubclase = f.inSubclase
      WHERE (@Buscar IS NULL
-            OR vcFamilia       LIKE '%' + @Buscar + '%'
-            OR vcCodigoFamilia LIKE '%' + @Buscar + '%')
-     ORDER BY vcFamilia;
+            OR f.vcFamilia       LIKE '%' + @Buscar + '%'
+            OR f.vcCodigoFamilia LIKE '%' + @Buscar + '%')
+     ORDER BY f.vcFamilia;
 END
 GO
 
 
 -- ============================================================
--- GET BY ID
+-- GET BY ID + JOIN Clase/Subclase
 -- ============================================================
 CREATE OR ALTER PROCEDURE [dbo].[que_Familia_GetById]
     @inFamilia INT
@@ -100,16 +106,22 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT inFamilia,
-           inSubclase,
-           inClase,
-           vcFamilia,
-           vcCodigoFamilia,
-           dtCreacion,
-           vcCrea,
-           dtModificacion,
-           vcModifica
-      FROM [BD_Activos].[dbo].[AFFamilia]
-     WHERE inFamilia = @inFamilia;
+    SELECT f.inFamilia,
+           f.inSubclase,
+           f.inClase,
+           f.vcFamilia,
+           f.vcCodigoFamilia,
+           f.dtCreacion,
+           f.vcCrea,
+           f.dtModificacion,
+           f.vcModifica,
+           c.vcClase        AS vcClase,
+           c.vcCodigoClase  AS vcCodigoClase,
+           s.vcSubclase     AS vcSubclase,
+           s.vcCodigoSubClase AS vcCodigoSubClase
+      FROM [BD_Activos].[dbo].[AFFamilia] f
+      LEFT JOIN [BD_Activos].[dbo].[AFClase]    c ON c.inClase    = f.inClase
+      LEFT JOIN [BD_Activos].[dbo].[AFSubclase] s ON s.inSubclase = f.inSubclase
+     WHERE f.inFamilia = @inFamilia;
 END
 GO
