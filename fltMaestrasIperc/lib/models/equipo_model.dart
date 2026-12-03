@@ -1,11 +1,14 @@
 class EquipoModel {
   final int? inActivoFijo;
   final int inFamilia;
+  final String? vcFamilia;
   final String vcActivoFijo;
   final String vcIdentificacion;
   final String vcCodigoActivoFijo;
   final int? inMarca;
+  final String? vcMarca;
   final int? inModelo;
+  final String? vcModelo;
   final String? vcSerie;
   final String? vcObservacion;
   final int? inProveedor;
@@ -29,11 +32,14 @@ class EquipoModel {
   EquipoModel({
     this.inActivoFijo,
     required this.inFamilia,
+    this.vcFamilia,
     required this.vcActivoFijo,
     required this.vcIdentificacion,
     required this.vcCodigoActivoFijo,
     this.inMarca,
+    this.vcMarca,
     this.inModelo,
+    this.vcModelo,
     this.vcSerie,
     this.vcObservacion,
     this.inProveedor,
@@ -65,13 +71,16 @@ class EquipoModel {
     return EquipoModel(
       inActivoFijo: json['inActivoFijo'] ?? json['InActivoFijo'],
       inFamilia: json['inFamilia'] ?? json['InFamilia'] ?? 0,
+      vcFamilia: strOrNull('vcFamilia', 'VcFamilia'),
       vcActivoFijo: json['vcActivoFijo'] ?? json['VcActivoFijo'] ?? '',
       vcIdentificacion:
           json['vcIdentificacion'] ?? json['VcIdentificacion'] ?? '',
       vcCodigoActivoFijo:
           json['vcCodigoActivoFijo'] ?? json['VcCodigoActivoFijo'] ?? '',
       inMarca: json['inMarca'] ?? json['InMarca'],
+      vcMarca: strOrNull('vcMarca', 'VcMarca'),
       inModelo: json['inModelo'] ?? json['InModelo'],
+      vcModelo: strOrNull('vcModelo', 'VcModelo'),
       vcSerie: strOrNull('vcSerie', 'VcSerie'),
       vcObservacion: strOrNull('vcObservacion', 'VcObservacion'),
       inProveedor: json['inProveedor'] ?? json['InProveedor'],

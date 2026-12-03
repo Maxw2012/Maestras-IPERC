@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../controllers/auxiliares_controller.dart';
 import '../../controllers/equipo_controller.dart';
+import '../../controllers/familia_controller.dart';
 import '../../controllers/usuario_controller.dart';
 import '../../models/equipo_model.dart';
 
@@ -15,7 +17,9 @@ class EquipoFormView extends StatefulWidget {
 
 class _EquipoFormViewState extends State<EquipoFormView> {
   final _formKey = GlobalKey<FormState>();
-  late TextEditingController _familiaController;
+  int? _selectedFamilia;
+  int? _selectedMarca;
+  int? _selectedModelo;
   late TextEditingController _nombreController;
   late TextEditingController _identificacionController;
   late TextEditingController _codigoController;
@@ -27,9 +31,9 @@ class _EquipoFormViewState extends State<EquipoFormView> {
   @override
   void initState() {
     super.initState();
-    _familiaController = TextEditingController(
-      text: (widget.equipo?.inFamilia ?? 0).toString(),
-    );
+    _selectedFamilia = widget.equipo?.inFamilia;
+    _selectedMarca = widget.equipo?.inMarca;
+    _selectedModelo = widget.equipo?.inModelo;
     _nombreController = TextEditingController(
       text: widget.equipo?.vcActivoFijo ?? '',
     );
@@ -48,11 +52,18 @@ class _EquipoFormViewState extends State<EquipoFormView> {
     _estadoController = TextEditingController(
       text: (widget.equipo?.inEstado ?? 1).toString(),
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final familiaCtrl = context.read<FamiliaController>();
+      if (familiaCtrl.familias.isEmpty) {
+        familiaCtrl.listar();
+      }
+      context.read<AuxiliaresController>().cargarMarcasYModelos();
+    });
   }
 
   @override
   void dispose() {
-    _familiaController.dispose();
     _nombreController.dispose();
     _identificacionController.dispose();
     _codigoController.dispose();
@@ -70,7 +81,7 @@ class _EquipoFormViewState extends State<EquipoFormView> {
     try {
       final controller = context.read<EquipoController>();
       final usuarioActual = context.read<UsuarioController>().sesion?.vcUsuario;
-      final inFamilia = int.tryParse(_familiaController.text.trim()) ?? 0;
+      final inFamilia = _selectedFamilia ?? 0;
       final inEstado = int.tryParse(_estadoController.text.trim());
       final vcSerie = _serieController.text.trim();
       final vcObservacion = _observacionController.text.trim();
@@ -81,6 +92,8 @@ class _EquipoFormViewState extends State<EquipoFormView> {
           vcActivoFijo: _nombreController.text.trim(),
           vcIdentificacion: _identificacionController.text.trim(),
           vcCodigoActivoFijo: _codigoController.text.trim(),
+          inMarca: _selectedMarca,
+          inModelo: _selectedModelo,
           vcSerie: vcSerie.isEmpty ? null : vcSerie,
           vcObservacion: vcObservacion.isEmpty ? null : vcObservacion,
           inEstado: inEstado,
@@ -89,16 +102,31 @@ class _EquipoFormViewState extends State<EquipoFormView> {
 
         await controller.registrar(nuevoEquipo, vcUsuario: usuarioActual);
       } else {
+        final original = widget.equipo!;
         final equipoActualizado = EquipoModel(
-          inActivoFijo: widget.equipo!.inActivoFijo,
+          inActivoFijo: original.inActivoFijo,
           inFamilia: inFamilia,
           vcActivoFijo: _nombreController.text.trim(),
           vcIdentificacion: _identificacionController.text.trim(),
           vcCodigoActivoFijo: _codigoController.text.trim(),
+          inMarca: _selectedMarca,
+          inModelo: _selectedModelo,
           vcSerie: vcSerie.isEmpty ? null : vcSerie,
           vcObservacion: vcObservacion.isEmpty ? null : vcObservacion,
-          inEstado: inEstado,
+          inProveedor: original.inProveedor,
+          inResponsable: original.inResponsable,
           vcModifica: usuarioActual,
+          inActivoPadre: original.inActivoPadre,
+          inOperativo: original.inOperativo,
+          inPropietario: original.inPropietario,
+          inContrato: original.inContrato,
+          inAnnoFabricacion: original.inAnnoFabricacion,
+          inEstado: inEstado,
+          dtInicioOperacion: original.dtInicioOperacion,
+          dtBaja: original.dtBaja,
+          inBaja: original.inBaja,
+          inPlanAnual: original.inPlanAnual,
+          inSAPPM: original.inSAPPM,
         );
 
         await controller.actualizar(equipoActualizado, vcUsuario: usuarioActual);
@@ -136,6 +164,20 @@ class _EquipoFormViewState extends State<EquipoFormView> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.equipo != null;
+    final familias = context.watch<FamiliaController>().familias;
+    final auxController = context.watch<AuxiliaresController>();
+    final marcas = auxController.marcas;
+    final modelos = auxController.modelos;
+
+    final familiaValue =
+        familias.any((f) => f.inFamilia == _selectedFamilia)
+            ? _selectedFamilia
+            : null;
+    final marcaValue =
+        marcas.any((m) => m.inMarca == _selectedMarca) ? _selectedMarca : null;
+    final modeloValue = modelos.any((m) => m.inModelo == _selectedModelo)
+        ? _selectedModelo
+        : null;
 
     return AlertDialog(
       title: Text(isEditing ? 'Editar Equipo' : 'Nuevo Equipo'),
@@ -147,14 +189,21 @@ class _EquipoFormViewState extends State<EquipoFormView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextFormField(
-                  controller: _familiaController,
-                  decoration: const InputDecoration(labelText: 'ID Familia *'),
-                  keyboardType: TextInputType.number,
+                DropdownButtonFormField<int>(
+                  value: familiaValue,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Familia *'),
+                  items: familias
+                      .where((f) => f.inFamilia != null)
+                      .map((f) => DropdownMenuItem<int>(
+                            value: f.inFamilia!,
+                            child: Text(f.vcFamilia),
+                          ))
+                      .toList(),
+                  onChanged: (value) =>
+                      setState(() => _selectedFamilia = value),
                   validator: (value) =>
-                      (value == null || value.trim().isEmpty)
-                          ? 'Campo requerido'
-                          : null,
+                      value == null ? 'Campo requerido' : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -184,6 +233,37 @@ class _EquipoFormViewState extends State<EquipoFormView> {
                       (value == null || value.trim().isEmpty)
                           ? 'Campo requerido'
                           : null,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int>(
+                  value: marcaValue,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Marca'),
+                  items: marcas
+                      .map((m) => DropdownMenuItem<int>(
+                            value: m.inMarca,
+                            child: Text(m.vcMarca),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedMarca = value;
+                    });
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int>(
+                  value: modeloValue,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Modelo'),
+                  items: modelos
+                      .map((m) => DropdownMenuItem<int>(
+                            value: m.inModelo,
+                            child: Text(m.vcModelo),
+                          ))
+                      .toList(),
+                  onChanged: (value) =>
+                      setState(() => _selectedModelo = value),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(

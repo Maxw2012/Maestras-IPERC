@@ -4,6 +4,9 @@ import 'package:flutter_prueba/controllers/usuario_controller.dart';
 import 'package:flutter_prueba/controllers/dispositivo_controller.dart';
 import 'package:flutter_prueba/controllers/dispositivo_ubicacion_controller.dart';
 import 'package:flutter_prueba/controllers/acceso_controller.dart';
+import 'package:flutter_prueba/controllers/familia_controller.dart';
+import 'package:flutter_prueba/controllers/equipo_controller.dart';
+import 'package:flutter_prueba/controllers/auxiliares_controller.dart';
 import 'package:flutter_prueba/core/routes/app_routes.dart';
 import 'package:flutter_prueba/di/injector.dart';
 import 'package:flutter_prueba/views/init_page.dart';
@@ -38,6 +41,9 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (_) => injector<DispositivoController>()),
         ChangeNotifierProvider(create: (_) => injector<DispositivoUbicacionController>()),
         ChangeNotifierProvider(create: (_) => injector<AccesoController>()),
+        ChangeNotifierProvider(create: (_) => injector<FamiliaController>()),
+        ChangeNotifierProvider(create: (_) => injector<EquipoController>()),
+        ChangeNotifierProvider(create: (_) => injector<AuxiliaresController>()),
       ],
       child: MaterialApp(
         title: 'MCP Control de Ingreso',

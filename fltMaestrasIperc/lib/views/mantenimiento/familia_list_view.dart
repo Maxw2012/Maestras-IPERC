@@ -82,8 +82,8 @@ class _FamiliaListViewState extends State<FamiliaListView> {
       List<List<dynamic>> rows = controller.familias.map((familia) {
         return [
           familia.inFamilia?.toString() ?? '',
-          familia.inClase,
-          familia.inSubclase,
+          familia.vcClase ?? familia.inClase.toString(),
+          familia.vcSubclase ?? familia.inSubclase.toString(),
           familia.vcFamilia,
           familia.vcCodigoFamilia,
           familia.vcCrea ?? '-',
@@ -316,8 +316,10 @@ class _FamiliaListViewState extends State<FamiliaListView> {
                           ),
                           DataCell(SelectableText(
                               familia.inFamilia?.toString() ?? '')),
-                          DataCell(SelectableText(familia.inClase.toString())),
-                          DataCell(SelectableText(familia.inSubclase.toString())),
+                          DataCell(SelectableText(
+                              familia.vcClase ?? familia.inClase.toString())),
+                          DataCell(SelectableText(
+                              familia.vcSubclase ?? familia.inSubclase.toString())),
                           DataCell(SelectableText(familia.vcFamilia)),
                           DataCell(SelectableText(familia.vcCodigoFamilia)),
                           DataCell(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../controllers/auxiliares_controller.dart';
 import '../../controllers/familia_controller.dart';
 import '../../controllers/usuario_controller.dart';
 import '../../models/familia_model.dart';
@@ -17,8 +18,8 @@ class _FamiliaFormViewState extends State<FamiliaFormView> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nombreController;
   late TextEditingController _codigoController;
-  late TextEditingController _claseController;
-  late TextEditingController _subclaseController;
+  int? _selectedClase;
+  int? _selectedSubclase;
   bool _isLoading = false;
 
   @override
@@ -30,20 +31,18 @@ class _FamiliaFormViewState extends State<FamiliaFormView> {
     _codigoController = TextEditingController(
       text: widget.familia?.vcCodigoFamilia ?? '',
     );
-    _claseController = TextEditingController(
-      text: (widget.familia?.inClase ?? 0).toString(),
-    );
-    _subclaseController = TextEditingController(
-      text: (widget.familia?.inSubclase ?? 0).toString(),
-    );
+    _selectedClase = widget.familia?.inClase;
+    _selectedSubclase = widget.familia?.inSubclase;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AuxiliaresController>().cargarClasesYSubclases();
+    });
   }
 
   @override
   void dispose() {
     _nombreController.dispose();
     _codigoController.dispose();
-    _claseController.dispose();
-    _subclaseController.dispose();
     super.dispose();
   }
 
@@ -55,8 +54,8 @@ class _FamiliaFormViewState extends State<FamiliaFormView> {
     try {
       final controller = context.read<FamiliaController>();
       final usuarioActual = context.read<UsuarioController>().sesion?.vcUsuario;
-      final inClase = int.tryParse(_claseController.text.trim()) ?? 0;
-      final inSubclase = int.tryParse(_subclaseController.text.trim()) ?? 0;
+      final inClase = _selectedClase ?? 0;
+      final inSubclase = _selectedSubclase ?? 0;
 
       if (widget.familia == null) {
         final nuevaFamilia = FamiliaModel(
@@ -113,95 +112,99 @@ class _FamiliaFormViewState extends State<FamiliaFormView> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.familia != null;
+    final auxController = context.watch<AuxiliaresController>();
+    final clases = auxController.clases;
+    final subclases = auxController.subclases;
+
+    final claseValue =
+        clases.any((c) => c.inClase == _selectedClase) ? _selectedClase : null;
+    final subclaseValue =
+        subclases.any((s) => s.inSubclase == _selectedSubclase)
+            ? _selectedSubclase
+            : null;
 
     return AlertDialog(
       title: Text(isEditing ? 'Editar Familia' : 'Nueva Familia'),
-      content: Form(
-        key: _formKey,
-        child: SizedBox(
-          width: 400,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _nombreController,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre de la Familia *',
-                  border: OutlineInputBorder(),
+      content: SizedBox(
+        width: 450,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<int>(
+                  value: claseValue,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Clase *'),
+                  items: clases
+                      .map((c) => DropdownMenuItem<int>(
+                            value: c.inClase,
+                            child: Text(c.vcClase),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedClase = value;
+                    });
+                  },
+                  validator: (value) =>
+                      value == null ? 'Campo requerido' : null,
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'El nombre es obligatorio';
-                  }
-                  return null;
-                },
-                enabled: !_isLoading,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _codigoController,
-                decoration: const InputDecoration(
-                  labelText: 'Codigo Familia *',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int>(
+                  value: subclaseValue,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Subclase *'),
+                  items: subclases
+                      .map((s) => DropdownMenuItem<int>(
+                            value: s.inSubclase,
+                            child: Text(s.vcSubclase),
+                          ))
+                      .toList(),
+                  onChanged: (value) =>
+                      setState(() => _selectedSubclase = value),
+                  validator: (value) =>
+                      value == null ? 'Campo requerido' : null,
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'El codigo es obligatorio';
-                  }
-                  return null;
-                },
-                enabled: !_isLoading,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _claseController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Clase *',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _nombreController,
+                  decoration: const InputDecoration(labelText: 'Familia *'),
+                  validator: (value) =>
+                      (value == null || value.trim().isEmpty)
+                          ? 'Campo requerido'
+                          : null,
                 ),
-                validator: (value) {
-                  if (value == null || int.tryParse(value.trim()) == null) {
-                    return 'Ingrese un numero valido';
-                  }
-                  return null;
-                },
-                enabled: !_isLoading,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _subclaseController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Subclase *',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _codigoController,
+                  decoration:
+                      const InputDecoration(labelText: 'Código Familia *'),
+                  validator: (value) =>
+                      (value == null || value.trim().isEmpty)
+                          ? 'Campo requerido'
+                          : null,
                 ),
-                validator: (value) {
-                  if (value == null || int.tryParse(value.trim()) == null) {
-                    return 'Ingrese un numero valido';
-                  }
-                  return null;
-                },
-                enabled: !_isLoading,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
       actions: [
         TextButton(
-          onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+          onPressed: _isLoading ? null : () => Navigator.of(context).pop(false),
           child: const Text('Cancelar'),
         ),
         ElevatedButton(
           onPressed: _isLoading ? null : _guardar,
           child: _isLoading
               ? const SizedBox(
-                  width: 16,
-                  height: 16,
+                  width: 18,
+                  height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Text(isEditing ? 'Actualizar' : 'Crear'),
+              : const Text('Guardar'),
         ),
       ],
     );

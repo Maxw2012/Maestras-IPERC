@@ -1,8 +1,8 @@
 {
-    "baseUrlDev": "https://testing.chinalco.com.pe/wControlIngresoAPI/api/",
-    "baseUrlProd": "https://applications.chinalco.com.pe/wControlIngresoAPI/api/",
-    "apiKey": "FapjSDBh7Td18tdX0S5bwCawShxOh88eBzzPjrrbDQoIrIJIlWpdU6LuOeK45vqx6b0a3a0HE3H7tsHAcZDhfz9WQITJPJBbOIC1b7UqpJDPrtjXMPkRTmXLhp0LTLTZ",
-    "baseUrlTercerosDev": "https://testing.chinalco.com.pe/wTercerosAPI/api/",
-    "baseUrlTercerosProd": "https://applications.chinalco.com.pe/wTercerosAPI/api/",
-    "apiKeyTerceros": "a2N04Qbfs4VuuTpLC0SfvY6Tu4qamcW1PtEh7YzRE4xalhfkUVlJZHEjs3Bk7r3laO25D3Q2zvrjysnUroVIza7BCT5XPRAqSikYQI3GDEJ6ouGRkvECG7TDcjMv5iwM"
-  }
+  "baseUrlDev": "https://testing.chinalco.com.pe/wMaestrasIpercAPI/api/",
+  "baseUrlProd": "https://applications.chinalco.com.pe/wMaestrasIpercAPI/api/",
+  "apiKey": "FapjSDBh7Td18tdX0S5bwCawShxOh88eBzzPjrrbDQoIrIJIlWpdU6LuOeK45vqx6b0a3a0HE3H7tsHAcZDhfz9WQITJPJBbOIC1b7UqpJDPrtjXMPkRTmXLhp0LTLTZ",
+  "baseUrlTercerosDev": "https://testing.chinalco.com.pe/wTercerosAPI/api/",
+  "baseUrlTercerosProd": "https://applications.chinalco.com.pe/wTercerosAPI/api/",
+  "apiKeyTerceros": "a2N04Qbfs4VuuTpLC0SfvY6Tu4qamcW1PtEh7YzRE4xalhfkUVlJZHEjs3Bk7r3laO25D3Q2zvrjysnUroVIza7BCT5XPRAqSikYQI3GDEJ6ouGRkvECG7TDcjMv5iwM"
+}

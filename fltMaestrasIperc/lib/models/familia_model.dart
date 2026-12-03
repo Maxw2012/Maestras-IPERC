@@ -2,6 +2,8 @@ class FamiliaModel {
   final int? inFamilia;
   final int inSubclase;
   final int inClase;
+  final String? vcClase;
+  final String? vcSubclase;
   final String vcFamilia;
   final String vcCodigoFamilia;
   final String? vcCrea;
@@ -13,6 +15,8 @@ class FamiliaModel {
     this.inFamilia,
     required this.inSubclase,
     required this.inClase,
+    this.vcClase,
+    this.vcSubclase,
     required this.vcFamilia,
     required this.vcCodigoFamilia,
     this.vcCrea,
@@ -29,6 +33,12 @@ class FamiliaModel {
       inFamilia: json['inFamilia'] ?? json['InFamilia'],
       inSubclase: json['inSubclase'] ?? json['InSubclase'] ?? 0,
       inClase: json['inClase'] ?? json['InClase'] ?? 0,
+      vcClase: json['vcClase']?.toString().isEmpty == true
+          ? null
+          : (json['vcClase'] ?? json['VcClase']),
+      vcSubclase: json['vcSubclase']?.toString().isEmpty == true
+          ? null
+          : (json['vcSubclase'] ?? json['VcSubclase']),
       vcFamilia: json['vcFamilia'] ?? json['VcFamilia'] ?? '',
       vcCodigoFamilia:
           json['vcCodigoFamilia'] ?? json['VcCodigoFamilia'] ?? '',
