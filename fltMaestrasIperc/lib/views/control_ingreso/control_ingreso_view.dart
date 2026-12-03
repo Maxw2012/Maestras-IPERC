@@ -41,6 +41,12 @@ class _ControlIngresoViewState extends State<ControlIngresoView> {
       'color': const Color(0xFF00ABA9),
       'ruta': '/acceso',
     },
+    {
+      'titulo': 'Formularios',
+      'icono': Icons.assignment,
+      'color': const Color(0xFF9C27B0),
+      'ruta': '/formulario',
+    },
   ];
 
   void _navigateToTable(String ruta) {

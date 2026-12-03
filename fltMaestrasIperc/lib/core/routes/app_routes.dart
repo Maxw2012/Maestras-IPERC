@@ -8,6 +8,7 @@ import '../../views/mantenimiento/dispositivo_ubicacion_list_view.dart';
 import '../../views/mantenimiento/acceso_list_view.dart';
 import '../../views/mantenimiento/equipo_list_view.dart';
 import '../../views/mantenimiento/familia_list_view.dart';
+import '../../views/mantenimiento/formulario_list_view.dart';
 
 class AppRoutes {
   static const String login = '/login';
@@ -24,6 +25,7 @@ class AppRoutes {
   static const String personalExterno = '/personal-externo';
   static const String equipo = '/equipo';
   static const String familia = '/familia';
+  static const String formulario = '/formulario';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -43,6 +45,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const EquipoListView());
       case AppRoutes.familia:
         return MaterialPageRoute(builder: (_) => const FamiliaListView());
+      case AppRoutes.formulario:
+        return MaterialPageRoute(builder: (_) => const FormularioListView());
       default:
         return MaterialPageRoute(builder: (_) => const ControlIngresoView());
     }

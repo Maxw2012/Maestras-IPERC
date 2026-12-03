@@ -15,6 +15,8 @@ import '../services/equipo_service.dart';
 import '../controllers/equipo_controller.dart';
 import '../services/auxiliares_service.dart';
 import '../controllers/auxiliares_controller.dart';
+import '../services/formulario_service.dart';
+import '../controllers/formulario_controller.dart';
 
 final GetIt injector = GetIt.instance;
 
@@ -58,6 +60,9 @@ void setupInjector() {
   injector.registerLazySingleton<IAuxiliaresService>(
     () => AuxiliaresService(apiClient: injector<ApiClient>(instanceName: 'interno')),
   );
+  injector.registerLazySingleton<IFormularioService>(
+    () => FormularioService(apiClient: injector<ApiClient>(instanceName: 'interno')),
+  );
   // Controllers
   injector.registerFactory(
     () => UsuarioController(service: injector<IUsuarioService>()),
@@ -80,5 +85,8 @@ void setupInjector() {
   );
   injector.registerFactory(
     () => AuxiliaresController(service: injector<IAuxiliaresService>()),
+  );
+  injector.registerFactory(
+    () => FormularioController(service: injector<IFormularioService>()),
   );
 }
