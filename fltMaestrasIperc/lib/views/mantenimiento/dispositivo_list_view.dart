@@ -16,7 +16,7 @@ class DispositivoListView extends StatefulWidget {
 
 class _DispositivoListViewState extends State<DispositivoListView> {
   final TextEditingController _searchController = TextEditingController();
-  int? _estadoFiltro = 1;
+  int? _estadoFiltro = null;
 
   String _formatearFechaConHora(String? fechaStr) {
     if (fechaStr == null || fechaStr.isEmpty || fechaStr == '-') return '-';

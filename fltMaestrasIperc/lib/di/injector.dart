@@ -5,8 +5,8 @@ import '../services/usuario_service.dart';
 import '../controllers/usuario_controller.dart';
 import '../services/dispositivo_service.dart';
 import '../controllers/dispositivo_controller.dart';
-import '../services/dispositivo_ubicacion_service.dart';
-import '../controllers/dispositivo_ubicacion_controller.dart';
+import '../services/dispositivo_equipo_service.dart';
+import '../controllers/dispositivo_equipo_controller.dart';
 import '../services/acceso_service.dart';
 import '../controllers/acceso_controller.dart';
 import '../services/familia_service.dart';
@@ -45,8 +45,8 @@ void setupInjector() {
   injector.registerLazySingleton<IDispositivoService>(
     () => DispositivoService(apiClient: injector<ApiClient>(instanceName: 'interno')),
   );
-  injector.registerLazySingleton<IDispositivoUbicacionService>(
-    () => DispositivoUbicacionService(apiClient: injector<ApiClient>(instanceName: 'interno')),
+  injector.registerLazySingleton<IDispositivoEquipoService>(
+    () => DispositivoEquipoService(apiClient: injector<ApiClient>(instanceName: 'interno')),
   );
   injector.registerLazySingleton<IAccesoService>(
     () => AccesoService(apiClient: injector<ApiClient>(instanceName: 'interno')),
@@ -74,8 +74,8 @@ void setupInjector() {
     () => AccesoController(service: injector<IAccesoService>()),
   );
   injector.registerFactory(
-    () => DispositivoUbicacionController(
-        service: injector<IDispositivoUbicacionService>()),
+    () => DispositivoEquipoController(
+        service: injector<IDispositivoEquipoService>()),
   );
   injector.registerFactory(
     () => FamiliaController(service: injector<IFamiliaService>()),
