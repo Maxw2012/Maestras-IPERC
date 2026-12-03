@@ -2,9 +2,11 @@ import 'package:flutter_prueba/core/network/api_client.dart';
 import 'package:flutter_prueba/models/dispositivo_model.dart';
 
 abstract class IDispositivoService {
-  Future<List<DispositivoModel>> listar({String? vcMAC});
-  Future<bool> registrar(DispositivoModel dispositivo);
-  Future<bool> actualizar(DispositivoModel dispositivo);
+  Future<List<DispositivoModel>> listar({String? vcBuscar});
+  Future<DispositivoModel?> obtener(int inDispositivo);
+  Future<int?> registrar(DispositivoModel dispositivo, String vcUsuario);
+  Future<bool> actualizar(DispositivoModel dispositivo, String vcUsuario);
+  Future<bool> eliminar(int inDispositivo, String vcUsuario);
 }
 
 class DispositivoService implements IDispositivoService {
@@ -12,19 +14,27 @@ class DispositivoService implements IDispositivoService {
 
   DispositivoService({required this.apiClient});
 
+  // Lee una clave del JSON sin importar si viene en PascalCase o camelCase
+  dynamic _get(Map<String, dynamic> json, String key) {
+    final lower = key[0].toLowerCase() + key.substring(1);
+    return json[key] ?? json[lower];
+  }
+
   @override
-  Future<List<DispositivoModel>> listar({String? vcMAC}) async {
+  Future<List<DispositivoModel>> listar({String? vcBuscar}) async {
     try {
-      final response = await apiClient.dio.post(
-        "/WADispositivo/Listar",
-        data: {"vcMAC": vcMAC ?? ""},
+      final response = await apiClient.dio.get(
+        "/dispositivo/consultar",
+        queryParameters: {
+          if (vcBuscar != null && vcBuscar.isNotEmpty) "vcBuscar": vcBuscar,
+        },
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        final List<dynamic> data = response.data is List
-            ? response.data
-            : (response.data['data'] ?? []);
-        return data.map((e) => DispositivoModel.fromJson(e)).toList();
+        final data = _get(response.data, "Data");
+        if (data is List) {
+          return data.map((e) => DispositivoModel.fromJson(e)).toList();
+        }
       }
       return [];
     } catch (e) {
@@ -34,19 +44,41 @@ class DispositivoService implements IDispositivoService {
   }
 
   @override
-  Future<bool> registrar(DispositivoModel dispositivo) async {
+  Future<DispositivoModel?> obtener(int inDispositivo) async {
+    try {
+      final response = await apiClient.dio.get(
+        "/dispositivo/obtener/$inDispositivo",
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final data = _get(response.data, "Data");
+        if (data != null) {
+          return DispositivoModel.fromJson(data);
+        }
+      }
+      return null;
+    } catch (e) {
+      print("Error en obtener dispositivo: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<int?> registrar(DispositivoModel dispositivo, String vcUsuario) async {
     try {
       final response = await apiClient.dio.post(
-        "/WADispositivo/RegistrarDispositivo",
+        "/dispositivo/insertar",
+        queryParameters: {"vcUsuario": vcUsuario},
         data: dispositivo.toJson(),
       );
-      
+
       if (response.statusCode == 200 && response.data != null) {
-        final success = response.data['success'] ?? false;
+        final success = _get(response.data, "IsSuccessful") ?? false;
         if (!success) {
-          throw Exception(response.data['message'] ?? 'Error al registrar dispositivo');
+          throw Exception(
+              _get(response.data, "Message") ?? 'Error al registrar dispositivo');
         }
-        return true;
+        return _get(response.data, "Data") as int?;
       }
       throw Exception('Error en la respuesta del servidor');
     } catch (e) {
@@ -56,23 +88,48 @@ class DispositivoService implements IDispositivoService {
   }
 
   @override
-  Future<bool> actualizar(DispositivoModel dispositivo) async {
+  Future<bool> actualizar(DispositivoModel dispositivo, String vcUsuario) async {
     try {
-      final response = await apiClient.dio.post(
-        "/WADispositivo/ActualizarDispositivo",
+      final response = await apiClient.dio.put(
+        "/dispositivo/actualizar",
+        queryParameters: {"vcUsuario": vcUsuario},
         data: dispositivo.toJson(),
       );
-      
+
       if (response.statusCode == 200 && response.data != null) {
-        final success = response.data['success'] ?? false;
+        final success = _get(response.data, "IsSuccessful") ?? false;
         if (!success) {
-          throw Exception(response.data['message'] ?? 'Error al actualizar dispositivo');
+          throw Exception(
+              _get(response.data, "Message") ?? 'Error al actualizar dispositivo');
         }
-        return true;
+        return _get(response.data, "Data") == true;
       }
       throw Exception('Error en la respuesta del servidor');
     } catch (e) {
       print("Error en actualizar dispositivo: $e");
+      rethrow;
+    }
+  }
+
+  @override
+  Future<bool> eliminar(int inDispositivo, String vcUsuario) async {
+    try {
+      final response = await apiClient.dio.delete(
+        "/dispositivo/eliminar/$inDispositivo",
+        queryParameters: {"vcUsuario": vcUsuario},
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final success = _get(response.data, "IsSuccessful") ?? false;
+        if (!success) {
+          throw Exception(
+              _get(response.data, "Message") ?? 'Error al eliminar dispositivo');
+        }
+        return _get(response.data, "Data") == true;
+      }
+      throw Exception('Error en la respuesta del servidor');
+    } catch (e) {
+      print("Error en eliminar dispositivo: $e");
       rethrow;
     }
   }

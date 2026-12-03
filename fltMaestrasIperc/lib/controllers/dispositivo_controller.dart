@@ -8,16 +8,19 @@ class DispositivoController extends ChangeNotifier {
   DispositivoController({required this.service});
 
   List<DispositivoModel> dispositivos = [];
+  DispositivoModel? dispositivoSeleccionado;
   bool cargando = false;
   String? error;
+  String? buscar;
 
-  Future<void> listar({String? vcMAC}) async {
+  Future<void> listar({String? vcBuscar}) async {
     try {
       cargando = true;
       error = null;
+      buscar = vcBuscar;
       notifyListeners();
 
-      dispositivos = await service.listar(vcMAC: vcMAC);
+      dispositivos = await service.listar(vcBuscar: vcBuscar);
     } catch (e) {
       error = e.toString();
     } finally {
@@ -26,14 +29,52 @@ class DispositivoController extends ChangeNotifier {
     }
   }
 
-  Future<bool> registrar(DispositivoModel dispositivo) async {
+  Future<DispositivoModel?> obtener(int inDispositivo) async {
     try {
       cargando = true;
+      error = null;
       notifyListeners();
 
-      final success = await service.registrar(dispositivo);
+      dispositivoSeleccionado = await service.obtener(inDispositivo);
+      return dispositivoSeleccionado;
+    } catch (e) {
+      error = e.toString();
+      return null;
+    } finally {
+      cargando = false;
+      notifyListeners();
+    }
+  }
+
+  Future<int?> registrar(DispositivoModel dispositivo, String vcUsuario) async {
+    try {
+      cargando = true;
+      error = null;
+      notifyListeners();
+
+      final nuevoId = await service.registrar(dispositivo, vcUsuario);
+      if (nuevoId != null) {
+        await listar(vcBuscar: buscar);
+      }
+      return nuevoId;
+    } catch (e) {
+      error = e.toString();
+      return null;
+    } finally {
+      cargando = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> actualizar(DispositivoModel dispositivo, String vcUsuario) async {
+    try {
+      cargando = true;
+      error = null;
+      notifyListeners();
+
+      final success = await service.actualizar(dispositivo, vcUsuario);
       if (success) {
-        await listar();
+        await listar(vcBuscar: buscar);
       }
       return success;
     } catch (e) {
@@ -45,14 +86,15 @@ class DispositivoController extends ChangeNotifier {
     }
   }
 
-  Future<bool> actualizar(DispositivoModel dispositivo) async {
+  Future<bool> eliminar(int inDispositivo, String vcUsuario) async {
     try {
       cargando = true;
+      error = null;
       notifyListeners();
 
-      final success = await service.actualizar(dispositivo);
+      final success = await service.eliminar(inDispositivo, vcUsuario);
       if (success) {
-        await listar();
+        await listar(vcBuscar: buscar);
       }
       return success;
     } catch (e) {

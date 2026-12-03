@@ -51,7 +51,7 @@ class _DispositivoListViewState extends State<DispositivoListView> {
 
   void _buscar() {
     final controller = context.read<DispositivoController>();
-    controller.listar(vcMAC: _searchController.text);
+    controller.listar(vcBuscar: _searchController.text);
   }
 
   Future<void> _exportarExcel() async {
@@ -70,6 +70,7 @@ class _DispositivoListViewState extends State<DispositivoListView> {
     try {
       List<String> headers = [
         'ID',
+        'Dispositivo',
         'Marca',
         'MAC',
         'Estado',
@@ -82,6 +83,7 @@ class _DispositivoListViewState extends State<DispositivoListView> {
       List<List<dynamic>> rows = controller.dispositivos.map((dispositivo) {
         return [
           dispositivo.inDispositivo?.toString() ?? '',
+          dispositivo.vcDispositivo,
           dispositivo.vcMarca,
           dispositivo.vcMAC,
           dispositivo.inEstado == 1 ? 'Activo' : 'Inactivo',
@@ -119,6 +121,56 @@ class _DispositivoListViewState extends State<DispositivoListView> {
           ),
         );
       }
+    }
+  }
+
+  Future<void> _confirmarEliminar(int inDispositivo) async {
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmar eliminación'),
+        content: const Text(
+            '¿Está seguro que desea eliminar este dispositivo? Esta acción cambiará su estado a Inactivo.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmado != true || !mounted) return;
+
+    final controller = context.read<DispositivoController>();
+    final usuarioActual = context.read<UsuarioController>().sesion!.vcUsuario;
+
+    final ok = await controller.eliminar(inDispositivo, usuarioActual);
+
+    if (!mounted) return;
+
+    if (ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Dispositivo eliminado correctamente'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(controller.error ?? 'No se pudo eliminar el dispositivo'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -170,7 +222,7 @@ class _DispositivoListViewState extends State<DispositivoListView> {
                       child: TextField(
                         controller: _searchController,
                         decoration: InputDecoration(
-                          hintText: 'Buscar por MAC...',
+                          hintText: 'Buscar por nombre, marca o MAC...',
                           prefixIcon: const Icon(Icons.search),
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8)),
@@ -282,6 +334,7 @@ class _DispositivoListViewState extends State<DispositivoListView> {
                     columns: const [
                       DataColumn(label: Text('Acciones')),
                       DataColumn(label: Text('ID')),
+                      DataColumn(label: Text('Dispositivo')),
                       DataColumn(label: Text('Marca')),
                       DataColumn(label: Text('MAC')),
                       DataColumn(label: Text('Estado')),
@@ -320,11 +373,19 @@ class _DispositivoListViewState extends State<DispositivoListView> {
                                   tooltip: 'Editar',
                                   color: Colors.blue,
                                 ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete, size: 20),
+                                  onPressed: () => _confirmarEliminar(
+                                      dispositivo.inDispositivo!),
+                                  tooltip: 'Eliminar',
+                                  color: Colors.red,
+                                ),
                               ],
                             ),
                           ),
                           DataCell(SelectableText(
                               dispositivo.inDispositivo?.toString() ?? '')),
+                          DataCell(SelectableText(dispositivo.vcDispositivo)),
                           DataCell(SelectableText(dispositivo.vcMarca)),
                           DataCell(SelectableText(dispositivo.vcMAC)),
                           DataCell(

@@ -1,8 +1,9 @@
 class DispositivoModel {
   final int? inDispositivo;
+  final String vcDispositivo;
   final String vcMarca;
   final String vcMAC;
-  final int inEstado;
+  final int? inEstado;
   final String? vcUsuarioRegistro;
   final String? vcUsuarioModificacion;
   final String? dtFechaRegistro;
@@ -10,9 +11,10 @@ class DispositivoModel {
 
   DispositivoModel({
     this.inDispositivo,
+    required this.vcDispositivo,
     required this.vcMarca,
     required this.vcMAC,
-    required this.inEstado,
+    this.inEstado,
     this.vcUsuarioRegistro,
     this.vcUsuarioModificacion,
     this.dtFechaRegistro,
@@ -21,28 +23,22 @@ class DispositivoModel {
 
   factory DispositivoModel.fromJson(Map<String, dynamic> json) {
     return DispositivoModel(
-      inDispositivo: json['inDispositivo'],
-      vcMarca: json['vcMarca'] ?? '',
-      vcMAC: json['vcMAC'] ?? '',
-      inEstado: json['inEstado'] ?? 1,
-      vcUsuarioRegistro: json['vcUsuarioRegistro']?.toString().isEmpty == true 
-          ? null 
-          : json['vcUsuarioRegistro'],
-      vcUsuarioModificacion: json['vcUsuarioModificacion']?.toString().isEmpty == true 
-          ? null 
-          : json['vcUsuarioModificacion'],
-      dtFechaRegistro: json['dtFechaRegistro']?.toString().isEmpty == true 
-          ? null 
-          : json['dtFechaRegistro'],
-      dtFechaModificacion: json['dtFechaModificacion']?.toString().isEmpty == true 
-          ? null 
-          : json['dtFechaModificacion'],
+      inDispositivo: json['InDispositivo'],
+      vcDispositivo: json['VcDispositivo'] ?? '',
+      vcMarca: json['VcMarca'] ?? '',
+      vcMAC: json['VcMAC'] ?? '',
+      inEstado: json['InEstado'],
+      vcUsuarioRegistro: json['VcUsuarioRegistro'],
+      vcUsuarioModificacion: json['VcUsuarioModificacion'],
+      dtFechaRegistro: json['DtFechaRegistro'],
+      dtFechaModificacion: json['DtFechaModificacion'],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       if (inDispositivo != null) 'inDispositivo': inDispositivo,
+      'vcDispositivo': vcDispositivo,
       'vcMarca': vcMarca,
       'vcMAC': vcMAC,
       'inEstado': inEstado,
