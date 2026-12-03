@@ -49,8 +49,6 @@ CREATE OR ALTER PROCEDURE [dbo].[upd_Dispositivo_Update]
     @vcUsuarioModificacion VARCHAR(50)
 AS
 BEGIN
-    SET NOCOUNT ON;
-
     UPDATE [BD_SSOIPERC].[dbo].[Dispositivo]
        SET vcDispositivo          = @vcDispositivo,
            vcMarca                = @vcMarca,
@@ -66,13 +64,12 @@ GO
 -- ============================================================
 -- DELETE
 -- ============================================================
+
 CREATE OR ALTER PROCEDURE [dbo].[del_Dispositivo_Delete]
     @inDispositivo INT,
     @vcUsuarioModificacion VARCHAR(50)
 AS
 BEGIN
-    SET NOCOUNT ON;
-
     UPDATE [BD_SSOIPERC].[dbo].[Dispositivo]
        SET inEstado              = 0,
            vcUsuarioModificacion = @vcUsuarioModificacion,

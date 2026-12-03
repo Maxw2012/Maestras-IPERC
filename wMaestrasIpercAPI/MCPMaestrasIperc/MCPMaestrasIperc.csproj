@@ -60,13 +60,16 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="DB\Queries\Dispositivo.sql" />
+    <Content Include="DB\Queries\DispositivoEquipo.sql" />
     <Content Include="DB\Queries\Equipo.sql" />
     <Content Include="DB\Queries\Familia.sql" />
+    <Compile Include="BO\BODispositivoEquipo.cs" />
     <Compile Include="BO\BODispositivo.cs" />
     <Compile Include="BO\BOFormulario.cs" />
     <Compile Include="BO\BOAuxiliares.cs" />
     <Compile Include="BO\BOEquipo.cs" />
     <Compile Include="DB\DBAuxiliares.cs" />
+    <Compile Include="DB\DBDispositivoEquipo.cs" />
     <Compile Include="DB\DBDispositivo.cs" />
     <Compile Include="DB\DBFormulario.cs" />
     <Compile Include="DB\DBEquipo.cs" />
@@ -80,6 +83,7 @@
     <Compile Include="DB\DBConexion.cs" />
     <Compile Include="BO\BOFamilia.cs" />
     <Compile Include="Helpers\*.*" />
+    <Compile Include="TO\DTOs\DtoDispositivoEquipo.cs" />
     <Compile Include="TO\DTOs\DtoDispositivo.cs" />
     <Compile Include="TO\DTOs\DtoFormulario.cs" />
     <Compile Include="TO\DTOs\DtoEquipo.cs" />
