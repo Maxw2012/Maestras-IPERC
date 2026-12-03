@@ -122,7 +122,7 @@ GO
 
 
 -- ============================================================
--- GET ALL (con filtro opcional)
+-- GET ALL (con filtro opcional) + JOIN Familia/Marca/Modelo
 -- ============================================================
 CREATE OR ALTER PROCEDURE [dbo].[que_Equipo_GetAll]
     @Buscar VARCHAR(100) = NULL
@@ -130,44 +130,52 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT inActivoFijo,
-           inFamilia,
-           vcActivoFijo,
-           vcIdentificacion,
-           vcCodigoActivoFijo,
-           inMarca,
-           inModelo,
-           vcSerie,
-           vcObservacion,
-           inProveedor,
-           inResponsable,
-           dtCreacion,
-           vcCrea,
-           dtModificacion,
-           vcModifica,
-           inActivoPadre,
-           inOperativo,
-           inpropietario,
-           incontrato,
-           inAnnoFabricacion,
-           inEstado,
-           dtInicioOperacion,
-           dtBaja,
-           inBaja,
-           inPlanAnual,
-           inSAPPM
-      FROM [BD_Activos].[dbo].[AFActivoFijo]
+    SELECT a.inActivoFijo,
+           a.inFamilia,
+           a.vcActivoFijo,
+           a.vcIdentificacion,
+           a.vcCodigoActivoFijo,
+           a.inMarca,
+           a.inModelo,
+           a.vcSerie,
+           a.vcObservacion,
+           a.inProveedor,
+           a.inResponsable,
+           a.dtCreacion,
+           a.vcCrea,
+           a.dtModificacion,
+           a.vcModifica,
+           a.inActivoPadre,
+           a.inOperativo,
+           a.inpropietario,
+           a.incontrato,
+           a.inAnnoFabricacion,
+           a.inEstado,
+           a.dtInicioOperacion,
+           a.dtBaja,
+           a.inBaja,
+           a.inPlanAnual,
+           a.inSAPPM,
+           f.vcFamilia         AS vcFamilia,
+           f.vcCodigoFamilia   AS vcCodigoFamilia,
+           m.vcMarca           AS vcMarca,
+           mo.vcModelo         AS vcModelo,
+           mo.vcDescripcion    AS vcModeloDescripcion
+      FROM [BD_Activos].[dbo].[AFActivoFijo] a
+      LEFT JOIN [BD_Activos].[dbo].[AFFamilia] f  ON f.inFamilia = a.inFamilia
+      LEFT JOIN [BD_Activos].[dbo].[AFMarca]   m  ON m.inMarca   = a.inMarca
+      LEFT JOIN [BD_Activos].[dbo].[AFModelo]  mo ON mo.inModelo = a.inModelo
      WHERE (@Buscar IS NULL
-            OR vcActivoFijo       LIKE '%' + @Buscar + '%'
-            OR vcIdentificacion   LIKE '%' + @Buscar + '%'
-            OR vcCodigoActivoFijo LIKE '%' + @Buscar + '%')
-     ORDER BY vcActivoFijo;
+            OR a.vcActivoFijo       LIKE '%' + @Buscar + '%'
+            OR a.vcIdentificacion   LIKE '%' + @Buscar + '%'
+            OR a.vcCodigoActivoFijo LIKE '%' + @Buscar + '%')
+     ORDER BY a.vcActivoFijo;
 END
 GO
 
 
 -- ============================================================
--- GET BY ID
+-- GET BY ID + JOIN Familia/Marca/Modelo
 -- ============================================================
 CREATE OR ALTER PROCEDURE [dbo].[que_Equipo_GetById]
     @inActivoFijo INT
@@ -175,33 +183,41 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT inActivoFijo,
-           inFamilia,
-           vcActivoFijo,
-           vcIdentificacion,
-           vcCodigoActivoFijo,
-           inMarca,
-           inModelo,
-           vcSerie,
-           vcObservacion,
-           inProveedor,
-           inResponsable,
-           dtCreacion,
-           vcCrea,
-           dtModificacion,
-           vcModifica,
-           inActivoPadre,
-           inOperativo,
-           inpropietario,
-           incontrato,
-           inAnnoFabricacion,
-           inEstado,
-           dtInicioOperacion,
-           dtBaja,
-           inBaja,
-           inPlanAnual,
-           inSAPPM
-      FROM [BD_Activos].[dbo].[AFActivoFijo]
-     WHERE inActivoFijo = @inActivoFijo;
+    SELECT a.inActivoFijo,
+           a.inFamilia,
+           a.vcActivoFijo,
+           a.vcIdentificacion,
+           a.vcCodigoActivoFijo,
+           a.inMarca,
+           a.inModelo,
+           a.vcSerie,
+           a.vcObservacion,
+           a.inProveedor,
+           a.inResponsable,
+           a.dtCreacion,
+           a.vcCrea,
+           a.dtModificacion,
+           a.vcModifica,
+           a.inActivoPadre,
+           a.inOperativo,
+           a.inpropietario,
+           a.incontrato,
+           a.inAnnoFabricacion,
+           a.inEstado,
+           a.dtInicioOperacion,
+           a.dtBaja,
+           a.inBaja,
+           a.inPlanAnual,
+           a.inSAPPM,
+           f.vcFamilia         AS vcFamilia,
+           f.vcCodigoFamilia   AS vcCodigoFamilia,
+           m.vcMarca           AS vcMarca,
+           mo.vcModelo         AS vcModelo,
+           mo.vcDescripcion    AS vcModeloDescripcion
+      FROM [BD_Activos].[dbo].[AFActivoFijo] a
+      LEFT JOIN [BD_Activos].[dbo].[AFFamilia] f  ON f.inFamilia = a.inFamilia
+      LEFT JOIN [BD_Activos].[dbo].[AFMarca]   m  ON m.inMarca   = a.inMarca
+      LEFT JOIN [BD_Activos].[dbo].[AFModelo]  mo ON mo.inModelo = a.inModelo
+     WHERE a.inActivoFijo = @inActivoFijo;
 END
 GO

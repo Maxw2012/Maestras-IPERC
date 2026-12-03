@@ -1,7 +1,7 @@
 ﻿using System.Web;
 using System.Web.Optimization;
 
-namespace wAsistencias
+namespace MCPMaestrasIpercAPI
 {
     public class BundleConfig
     {

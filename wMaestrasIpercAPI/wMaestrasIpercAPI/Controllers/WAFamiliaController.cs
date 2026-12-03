@@ -9,7 +9,7 @@ using MCPMaestrasIperc.Libreria.TO.DTOs;
 using MCPMaestrasIperc.Librerias.TO.Infrastructure;
 using Newtonsoft.Json;
 
-namespace wAsistencias.Controllers
+namespace MCPMaestrasIpercAPI.Controllers
 {
     [Authorize(Users = "SMCP")]
     [RoutePrefix("api/familia")]
@@ -62,7 +62,7 @@ namespace wAsistencias.Controllers
             catch (Exception ex)
             {
                 Comun.EventosGrabar(
-                    "wAsistencias",
+                    "MCPMaestrasIpercAPI",
                     "WAFamiliaController.ConsultarFamilias",
                     ex);
 
@@ -129,7 +129,7 @@ namespace wAsistencias.Controllers
             catch (Exception ex)
             {
                 Comun.EventosGrabar(
-                    "wAsistencias",
+                    "MCPMaestrasIpercAPI",
                     "WAFamiliaController.ObtenerFamilia",
                     ex);
 
@@ -183,7 +183,7 @@ namespace wAsistencias.Controllers
             catch (Exception ex)
             {
                 Comun.EventosGrabar(
-                    "wAsistencias",
+                    "MCPMaestrasIpercAPI",
                     "WAFamiliaController.InsertarFamilia",
                     ex);
 
@@ -237,7 +237,7 @@ namespace wAsistencias.Controllers
             catch (Exception ex)
             {
                 Comun.EventosGrabar(
-                    "wAsistencias",
+                    "MCPMaestrasIpercAPI",
                     "WAFamiliaController.ActualizarFamilia",
                     ex);
 

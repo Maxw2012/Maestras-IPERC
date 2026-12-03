@@ -170,6 +170,7 @@
     <Compile Include="Areas\HelpPage\SampleGeneration\TextSample.cs" />
     <Compile Include="Areas\HelpPage\XmlDocumentationProvider.cs" />
     <Content Include="Content\css\glyphicons.css" />
+    <Compile Include="Controllers\WAAuxiliaresController.cs" />
     <Compile Include="Controllers\WAEquipoController.cs" />
     <Compile Include="Controllers\WAFamiliaController.cs" />
     <Compile Include="Global.asax.cs">

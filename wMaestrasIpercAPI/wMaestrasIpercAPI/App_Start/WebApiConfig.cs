@@ -1,7 +1,7 @@
 ﻿using System.Web.Http;
-using wAsistencias.Models;
+using MCPMaestrasIpercAPI.Models;
 
-namespace wAsistencias
+namespace MCPMaestrasIpercAPI
 {
     public static class WebApiConfig
     {

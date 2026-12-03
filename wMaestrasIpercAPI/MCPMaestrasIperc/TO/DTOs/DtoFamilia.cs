@@ -17,5 +17,7 @@ namespace MCPMaestrasIperc.Libreria.TO.DTOs
         public string VcCrea { get; set; }
         public DateTime? DtModificacion { get; set; }
         public string VcModifica { get; set; }
+        public string VcClase { get; set; }
+        public string VcSubclase { get; set; }
     }
 }

@@ -295,7 +295,11 @@ namespace MCPMaestrasIperc.DB
                 DtBaja = oSqlR["dtBaja"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(oSqlR["dtBaja"]),
                 InBaja = oSqlR["inBaja"] == DBNull.Value ? (int?)null : Convert.ToInt32(oSqlR["inBaja"]),
                 InPlanAnual = oSqlR["inPlanAnual"] == DBNull.Value ? (int?)null : Convert.ToInt32(oSqlR["inPlanAnual"]),
-                InSAPPM = oSqlR["inSAPPM"] == DBNull.Value ? (int?)null : Convert.ToInt32(oSqlR["inSAPPM"])
+                InSAPPM = oSqlR["inSAPPM"] == DBNull.Value ? (int?)null : Convert.ToInt32(oSqlR["inSAPPM"]),
+                VcMarca = oSqlR["vcMarca"] == DBNull.Value ? string.Empty : oSqlR["vcMarca"].ToString(),
+                VcModelo = oSqlR["vcModelo"] == DBNull.Value ? string.Empty : oSqlR["vcModelo"].ToString(),
+                VcFamilia = oSqlR["vcFamilia"] == DBNull.Value ? string.Empty : oSqlR["vcFamilia"].ToString(),
+
             };
         }
     }

@@ -34,5 +34,9 @@ namespace MCPMaestrasIperc.Libreria.TO.DTOs
         public int? InBaja { get; set; }
         public int? InPlanAnual { get; set; }
         public int? InSAPPM { get; set; }
+        public string VcMarca { get; set; }
+        public string VcModelo { get; set; }
+        public string VcFamilia { get; set; }
+
     }
 }

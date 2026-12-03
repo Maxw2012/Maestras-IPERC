@@ -1,10 +1,10 @@
 using System;
 using System.Web.Http;
 using System.Web.Mvc;
-using wAsistencias.Areas.HelpPage.ModelDescriptions;
-using wAsistencias.Areas.HelpPage.Models;
+using MCPMaestrasIpercAPI.Areas.HelpPage.ModelDescriptions;
+using MCPMaestrasIpercAPI.Areas.HelpPage.Models;
 
-namespace wAsistencias.Areas.HelpPage.Controllers
+namespace MCPMaestrasIpercAPI.Areas.HelpPage.Controllers
 {
     /// <summary>
     /// The controller that will handle requests for the help page.
