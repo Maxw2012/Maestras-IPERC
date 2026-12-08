@@ -278,7 +278,6 @@ class _FamiliaListViewState extends State<FamiliaListView> {
                     ),
                     columns: const [
                       DataColumn(label: Text('Acciones')),
-                      DataColumn(label: Text('ID')),
                       DataColumn(label: Text('Clase')),
                       DataColumn(label: Text('Subclase')),
                       DataColumn(label: Text('Familia')),
@@ -287,6 +286,7 @@ class _FamiliaListViewState extends State<FamiliaListView> {
                       DataColumn(label: Text('Fecha Creacion')),
                       DataColumn(label: Text('Usuario Modifica')),
                       DataColumn(label: Text('Fecha Modificación')),
+                      DataColumn(label: Text('ID')),
                     ],
                     rows: familiasFiltradas.map((familia) {
                       return DataRow(
@@ -315,8 +315,6 @@ class _FamiliaListViewState extends State<FamiliaListView> {
                             ),
                           ),
                           DataCell(SelectableText(
-                              familia.inFamilia?.toString() ?? '')),
-                          DataCell(SelectableText(
                               familia.vcClase ?? familia.inClase.toString())),
                           DataCell(SelectableText(
                               familia.vcSubclase ?? familia.inSubclase.toString())),
@@ -337,6 +335,8 @@ class _FamiliaListViewState extends State<FamiliaListView> {
                             SelectableText(_formatearFechaConHora(
                                 familia.dtFechaModificacion)),
                           ),
+                          DataCell(SelectableText(
+                              familia.inFamilia?.toString() ?? '')),
                         ],
                       );
                     }).toList(),
