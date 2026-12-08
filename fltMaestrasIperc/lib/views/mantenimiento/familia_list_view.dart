@@ -18,24 +18,23 @@ class _FamiliaListViewState extends State<FamiliaListView> {
   final TextEditingController _searchController = TextEditingController();
 
   String _formatearFechaConHora(String? fechaStr) {
-    if (fechaStr == null || fechaStr.isEmpty || fechaStr == '-') return '-';
+    if (fechaStr == null || fechaStr.isEmpty || fechaStr == '-') {
+      return '-';
+    }
 
     try {
-      final parts = fechaStr.split(' ');
-      if (parts.length >= 3) {
-        final dateParts = parts[0].split('/');
-        if (dateParts.length == 3) {
-          final day = dateParts[1].padLeft(2, '0');
-          final month = dateParts[0].padLeft(2, '0');
-          final year = dateParts[2];
-          final hora = parts[1];
-          final ampm = parts[2];
-          return '$day/$month/$year $hora $ampm';
-        }
+      final fecha = DateTime.tryParse(fechaStr);
+
+      if (fecha != null) {
+        final dia = fecha.day.toString().padLeft(2, '0');
+        final mes = fecha.month.toString().padLeft(2, '0');
+        final anio = fecha.year.toString();
+        final hora = fecha.hour.toString().padLeft(2, '0');
+        final minuto = fecha.minute.toString().padLeft(2, '0');
+
+        return '$dia/$mes/$anio $hora:$minuto';
       }
-    } catch (e) {
-      // Si falla, retornar la cadena original
-    }
+    } catch (_) {}
 
     return fechaStr;
   }
