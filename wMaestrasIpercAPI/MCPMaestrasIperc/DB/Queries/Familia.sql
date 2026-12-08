@@ -9,6 +9,9 @@ GO
 -- ============================================================
 -- INSERT
 -- ============================================================
+USE [BD_SSOIPERC]
+GO
+
 CREATE OR ALTER PROCEDURE [dbo].[ins_Familia_Insert]
     @inSubclase      INT,
     @inClase         INT,
@@ -20,17 +23,56 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SET @inFamilia = ISNULL((SELECT MAX(inFamilia) FROM [BD_Activos].[dbo].[AFFamilia]), 0) + 1;
+    -- Generar código automáticamente si no se proporciona
+    IF NULLIF(LTRIM(RTRIM(@vcCodigoFamilia)), '') IS NULL
+    BEGIN
+        DECLARE @inCorrelativo INT;
+        DECLARE @vcPrefijo VARCHAR(4);
 
+        -- Construir prefijo: 1 dígito de clase + 3 de subclase
+        SET @vcPrefijo =
+            CAST(@inClase AS VARCHAR(1)) +
+            RIGHT('000' + CAST(@inSubclase AS VARCHAR(3)), 3);
+
+        -- Obtener el máximo correlativo según el prefijo del código
+        SELECT @inCorrelativo = ISNULL(
+            MAX(TRY_CAST(RIGHT(vcCodigoFamilia, 4) AS INT)), 0
+        ) + 1
+        FROM [BD_Activos].[dbo].[AFFamilia]
+        WHERE LEFT(vcCodigoFamilia, 4) = @vcPrefijo;
+
+        -- Construir código completo
+        SET @vcCodigoFamilia =
+            @vcPrefijo +
+            RIGHT('0000' + CAST(@inCorrelativo AS VARCHAR(4)), 4);
+    END;
+
+    -- Generar ID de familia
+    SET @inFamilia = ISNULL(
+        (SELECT MAX(inFamilia)
+         FROM [BD_Activos].[dbo].[AFFamilia]), 0
+    ) + 1;
+
+    -- Insertar familia
     INSERT INTO [BD_Activos].[dbo].[AFFamilia]
     (
-        inFamilia, inSubclase, inClase, vcFamilia, vcCodigoFamilia,
-        dtCreacion, vcCrea
+        inFamilia,
+        inSubclase,
+        inClase,
+        vcFamilia,
+        vcCodigoFamilia,
+        dtCreacion,
+        vcCrea
     )
     VALUES
     (
-        @inFamilia, @inSubclase, @inClase, @vcFamilia, @vcCodigoFamilia,
-        GETDATE(), @vcCrea
+        @inFamilia,
+        @inSubclase,
+        @inClase,
+        @vcFamilia,
+        @vcCodigoFamilia,
+        GETDATE(),
+        @vcCrea
     );
 
     RETURN @inFamilia;
