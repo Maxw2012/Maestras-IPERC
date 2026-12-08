@@ -1,64 +1,112 @@
+
 USE [BD_SSOIPERC]
 GO
 
-/* ============================================================
-   CRUD - Tabla [BD_Activos].[dbo].[AFActivoFijo]
-   Los SPs viven en BD_SSOIPERC pero operan sobre BD_Activos
-   ============================================================ */
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
--- ============================================================
--- INSERT
--- ============================================================
-CREATE OR ALTER PROCEDURE [dbo].[ins_Equipo_Insert]
-    @inFamilia        INT,
-    @vcActivoFijo     VARCHAR(100),
-    @vcIdentificacion VARCHAR(20)  = NULL,
+ALTER PROCEDURE [dbo].[ins_Equipo_Insert]
+    @inFamilia         INT,
+    @vcActivoFijo      VARCHAR(100),
+    @vcIdentificacion  VARCHAR(20)  = NULL,
     @vcCodigoActivoFijo VARCHAR(20) = NULL,
-    @inMarca          INT          = NULL,
-    @inModelo         INT          = NULL,
-    @vcSerie          VARCHAR(40)  = NULL,
-    @vcObservacion    VARCHAR(255) = NULL,
-    @inProveedor      INT          = NULL,
-    @inResponsable    INT          = NULL,
-    @vcCrea           VARCHAR(50),
-    @inActivoPadre    INT          = NULL,
-    @inOperativo      INT          = NULL,
-    @inPropietario    INT          = NULL,
-    @inContrato       INT          = NULL,
-    @inAnnoFabricacion INT         = NULL,
-    @inEstado         INT          = NULL,
-    @dtInicioOperacion DATETIME    = NULL,
-    @dtBaja           DATETIME     = NULL,
-    @inBaja           INT          = NULL,
-    @inPlanAnual      INT          = NULL,
-    @inSAPPM          INT          = NULL,
-    @inActivoFijo     INT OUTPUT
+    @inMarca           INT          = NULL,
+    @inModelo          INT          = NULL,
+    @vcSerie           VARCHAR(40)  = NULL,
+    @vcObservacion     VARCHAR(255) = NULL,
+    @inProveedor       INT          = NULL,
+    @inResponsable     INT          = NULL,
+    @vcCrea            VARCHAR(50),
+    @inActivoPadre     INT          = NULL,
+    @inOperativo       INT          = NULL,
+    @inPropietario     INT          = NULL,
+    @inContrato        INT          = NULL,
+    @inAnnoFabricacion INT          = NULL,
+    @inEstado          INT          = NULL,
+    @dtInicioOperacion DATETIME     = NULL,
+    @dtBaja            DATETIME     = NULL,
+    @inBaja            INT          = NULL,
+    @inPlanAnual       INT          = NULL,
+    @inSAPPM           INT          = NULL,
+    @inActivoFijo      INT OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    SET @inActivoFijo = ISNULL((SELECT MAX(inActivoFijo) FROM [BD_Activos].[dbo].[AFActivoFijo]), 0) + 1;
+    SET @inActivoFijo = ISNULL(
+        (SELECT MAX(inActivoFijo)
+         FROM [BD_Activos].[dbo].[AFActivoFijo]), 0
+    ) + 1;
+
+    -- Generar código automáticamente solo si es NULL
+    IF @vcCodigoActivoFijo IS NULL
+    BEGIN
+        SET @vcCodigoActivoFijo = 'AF' + RIGHT(
+            '00000000' + CAST(@inActivoFijo AS VARCHAR(8)), 8
+        );
+    END;
 
     INSERT INTO [BD_Activos].[dbo].[AFActivoFijo]
     (
-        inActivoFijo, inFamilia, vcActivoFijo, vcIdentificacion, vcCodigoActivoFijo,
-        inMarca, inModelo, vcSerie, vcObservacion, inProveedor, inResponsable,
-        dtCreacion, vcCrea, inActivoPadre, inOperativo, inpropietario, incontrato,
-        inAnnoFabricacion, inEstado, dtInicioOperacion, dtBaja, inBaja,
-        inPlanAnual, inSAPPM
+        inActivoFijo,
+        inFamilia,
+        vcActivoFijo,
+        vcIdentificacion,
+        vcCodigoActivoFijo,
+        inMarca,
+        inModelo,
+        vcSerie,
+        vcObservacion,
+        inProveedor,
+        inResponsable,
+        dtCreacion,
+        vcCrea,
+        inActivoPadre,
+        inOperativo,
+        inpropietario,
+        incontrato,
+        inAnnoFabricacion,
+        inEstado,
+        dtInicioOperacion,
+        dtBaja,
+        inBaja,
+        inPlanAnual,
+        inSAPPM
     )
     VALUES
     (
-        @inActivoFijo, @inFamilia, @vcActivoFijo, @vcIdentificacion, @vcCodigoActivoFijo,
-        @inMarca, @inModelo, @vcSerie, @vcObservacion, @inProveedor, @inResponsable,
-        GETDATE(), @vcCrea, @inActivoPadre, @inOperativo, @inPropietario, @inContrato,
-        @inAnnoFabricacion, @inEstado, @dtInicioOperacion, @dtBaja, @inBaja,
-        @inPlanAnual, @inSAPPM
+        @inActivoFijo,
+        @inFamilia,
+        @vcActivoFijo,
+        @vcIdentificacion,
+        @vcCodigoActivoFijo,
+        @inMarca,
+        @inModelo,
+        @vcSerie,
+        @vcObservacion,
+        @inProveedor,
+        @inResponsable,
+        GETDATE(),
+        @vcCrea,
+        @inActivoPadre,
+        @inOperativo,
+        @inPropietario,
+        @inContrato,
+        @inAnnoFabricacion,
+        @inEstado,
+        @dtInicioOperacion,
+        @dtBaja,
+        @inBaja,
+        @inPlanAnual,
+        @inSAPPM
     );
 
     RETURN @inActivoFijo;
 END
 GO
+
 
 
 -- ============================================================
