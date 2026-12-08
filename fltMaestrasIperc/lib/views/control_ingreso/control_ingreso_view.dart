@@ -81,15 +81,18 @@ class _ControlIngresoViewState extends State<ControlIngresoView> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Text(
-                  'Mantenimiento de IPERC digital',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w300,
-                    color: Color(0xFF333333),
+                const Expanded(
+                  child: Text(
+                    'Mantenimiento de IPERC digital',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w300,
+                      color: Color(0xFF333333),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 16),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -173,21 +176,26 @@ class _ControlIngresoViewState extends State<ControlIngresoView> {
             ),
           ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icono,
-              color: Colors.white,
-              size: 72,
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                titulo,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icono,
+                  color: Colors.white,
+                  size: 72,
+                ),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    titulo,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -197,6 +205,8 @@ class _ControlIngresoViewState extends State<ControlIngresoView> {
               ),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );

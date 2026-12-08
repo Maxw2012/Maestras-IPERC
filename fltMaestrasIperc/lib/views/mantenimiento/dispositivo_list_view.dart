@@ -21,17 +21,29 @@ class _DispositivoListViewState extends State<DispositivoListView> {
   String _formatearFechaConHora(String? fechaStr) {
     if (fechaStr == null || fechaStr.isEmpty || fechaStr == '-') return '-';
 
+    final dt = DateTime.tryParse(fechaStr);
+    if (dt != null) {
+      final day = dt.day.toString().padLeft(2, '0');
+      final month = dt.month.toString().padLeft(2, '0');
+      final year = dt.year.toString();
+      final hour = dt.hour.toString().padLeft(2, '0');
+      final minute = dt.minute.toString().padLeft(2, '0');
+      return '$day/$month/$year $hour:$minute';
+    }
+
     try {
       final parts = fechaStr.split(' ');
-      if (parts.length >= 3) {
+      if (parts.length >= 2) {
         final dateParts = parts[0].split('/');
         if (dateParts.length == 3) {
           final day = dateParts[1].padLeft(2, '0');
           final month = dateParts[0].padLeft(2, '0');
           final year = dateParts[2];
-          final hora = parts[1];
-          final ampm = parts[2];
-          return '$day/$month/$year $hora $ampm';
+          final timeParts = parts[1].split(':');
+          final hour = timeParts[0].padLeft(2, '0');
+          final minute =
+              timeParts.length > 1 ? timeParts[1].padLeft(2, '0') : '00';
+          return '$day/$month/$year $hour:$minute';
         }
       }
     } catch (e) {

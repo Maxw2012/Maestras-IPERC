@@ -33,7 +33,7 @@ class ResponsiveDataTable extends StatefulWidget {
     required this.rows,
     this.mobileItems,
     this.headingRowColor,
-    this.mobileBreakpoint = 720,
+    this.mobileBreakpoint = 760,
   });
 
   final List<DataColumn> columns;
@@ -47,105 +47,33 @@ class ResponsiveDataTable extends StatefulWidget {
 }
 
 class _ResponsiveDataTableState extends State<ResponsiveDataTable> {
-  late final ScrollController _horizontalController;
-  late final ScrollController _verticalController;
   int? _sortColumnIndex;
   bool _sortAscending = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _horizontalController = ScrollController();
-    _verticalController = ScrollController();
-  }
-
-  @override
-  void dispose() {
-    _horizontalController.dispose();
-    _verticalController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < widget.mobileBreakpoint) {
-          final items = widget.mobileItems ?? _mobileItemsFromRows();
-          return ListView.separated(
-            itemCount: items.length,
-            primary: false,
-            itemBuilder: (context, index) => _MobileTableCard(
-              item: items[index],
-            ),
-            separatorBuilder: (context, index) => const SizedBox(height: 12),
-          );
-        }
-
-        final tableHeight = _desktopTableHeight(context);
-
         return Card(
           elevation: 2,
-          clipBehavior: Clip.antiAlias,
-          child: SizedBox(
-            height: tableHeight,
-            child: RawScrollbar(
-              controller: _horizontalController,
-              thumbVisibility: true,
-              trackVisibility: true,
-              thickness: 10,
-              radius: const Radius.circular(8),
-              scrollbarOrientation: ScrollbarOrientation.bottom,
-              notificationPredicate: (notification) =>
-                  notification.metrics.axis == Axis.horizontal,
-              child: SingleChildScrollView(
-                controller: _horizontalController,
-                scrollDirection: Axis.horizontal,
-                primary: false,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                  child: RawScrollbar(
-                    controller: _verticalController,
-                    thumbVisibility: widget.rows.length > 8,
-                    trackVisibility: widget.rows.length > 8,
-                    thickness: 10,
-                    radius: const Radius.circular(8),
-                    child: SingleChildScrollView(
-                      controller: _verticalController,
-                      primary: false,
-                      child: DataTable(
-                        headingRowColor: widget.headingRowColor,
-                        sortColumnIndex: _sortColumnIndex,
-                        sortAscending: _sortAscending,
-                        columns: _sortableColumns(),
-                        rows: _sortedRows(),
-                      ),
-                    ),
-                  ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.vertical,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                child: DataTable(
+                  headingRowColor: widget.headingRowColor,
+                  sortColumnIndex: _sortColumnIndex,
+                  sortAscending: _sortAscending,
+                  columns: _sortableColumns(),
+                  rows: _sortedRows(),
                 ),
               ),
             ),
           ),
         );
       },
-    );
-  }
-
-  double _desktopTableHeight(BuildContext context) {
-    const headingHeight = 56.0;
-    const rowHeight = 48.0;
-    const scrollbarHeight = 16.0;
-    final contentHeight = headingHeight + (widget.rows.length * rowHeight);
-    final layoutBox = context.findRenderObject() as RenderBox?;
-    final topOffset = layoutBox?.localToGlobal(Offset.zero).dy ?? 0;
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final availableHeight = screenHeight - topOffset - 16;
-    final maxHeight =
-        availableHeight > 0 ? availableHeight : screenHeight * 0.82;
-
-    return (contentHeight + scrollbarHeight).clamp(
-      headingHeight + rowHeight + scrollbarHeight,
-      maxHeight,
     );
   }
 
@@ -169,18 +97,69 @@ class _ResponsiveDataTableState extends State<ResponsiveDataTable> {
   }
 
   List<DataRow> _sortedRows() {
+    final formattedRows = widget.rows.map(_formatRowDates).toList();
     final sortColumnIndex = _sortColumnIndex;
-    if (sortColumnIndex == null) return widget.rows;
+    if (sortColumnIndex == null) return formattedRows;
 
-    final sortedRows = List<DataRow>.of(widget.rows);
+    final sortedRows = List<DataRow>.of(formattedRows);
     sortedRows.sort((first, second) {
       final firstValue = _cellSortValue(first, sortColumnIndex);
       final secondValue = _cellSortValue(second, sortColumnIndex);
       final comparison = _compareValues(firstValue, secondValue);
       return _sortAscending ? comparison : -comparison;
     });
-
     return sortedRows;
+  }
+
+  DataRow _formatRowDates(DataRow row) {
+    return DataRow(
+      key: row.key,
+      selected: row.selected,
+      onSelectChanged: row.onSelectChanged,
+      onLongPress: row.onLongPress,
+      color: row.color,
+      cells: row.cells.map((cell) {
+        final child = cell.child;
+        if (child is Text && child.data != null) {
+          final formatted = _tryFormatDate(child.data!);
+          if (formatted != null) {
+            return DataCell(
+              Text(
+                formatted,
+                style: child.style,
+                textAlign: child.textAlign,
+                overflow: child.overflow,
+                maxLines: child.maxLines,
+              ),
+              placeholder: cell.placeholder,
+              showEditIcon: cell.showEditIcon,
+              onTap: cell.onTap,
+              onLongPress: cell.onLongPress,
+              onTapDown: cell.onTapDown,
+              onDoubleTap: cell.onDoubleTap,
+              onTapCancel: cell.onTapCancel,
+            );
+          }
+        }
+        return cell;
+      }).toList(),
+    );
+  }
+
+  String? _tryFormatDate(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty || trimmed == '-') return null;
+    if (!trimmed.contains('/') && !trimmed.contains('-')) return null;
+
+    final dt = _parseDate(trimmed);
+    if (dt == null) return null;
+
+    final day = dt.day.toString().padLeft(2, '0');
+    final month = dt.month.toString().padLeft(2, '0');
+    final year = dt.year.toString();
+    final hour = dt.hour.toString().padLeft(2, '0');
+    final minute = dt.minute.toString().padLeft(2, '0');
+    return '$day/$month/$year $hour:$minute';
   }
 
   String _cellSortValue(DataRow row, int columnIndex) {
@@ -189,6 +168,12 @@ class _ResponsiveDataTableState extends State<ResponsiveDataTable> {
   }
 
   int _compareValues(String first, String second) {
+    final firstEmpty = first.isEmpty || first == '-';
+    final secondEmpty = second.isEmpty || second == '-';
+    if (firstEmpty && secondEmpty) return 0;
+    if (firstEmpty) return 1;
+    if (secondEmpty) return -1;
+
     final firstNumber = _parseNumber(first);
     final secondNumber = _parseNumber(second);
     if (firstNumber != null && secondNumber != null) {
@@ -266,146 +251,5 @@ class _ResponsiveDataTableState extends State<ResponsiveDataTable> {
 
   String _joinWidgetTexts(List<Widget> widgets) {
     return widgets.map(_widgetText).where((text) => text.isNotEmpty).join(' ');
-  }
-
-  List<ResponsiveTableItem> _mobileItemsFromRows() {
-    return widget.rows.map((row) {
-      final cells = row.cells;
-      final hasAction = _columnLabel(0).toLowerCase() == 'acciones';
-      final firstDataIndex = hasAction ? 1 : 0;
-      final titleIndex = hasAction
-          ? (cells.length > 2 ? 2 : firstDataIndex)
-          : (cells.length > 2 ? 2 : (cells.length > 1 ? 1 : 0));
-      final subtitleIndex = firstDataIndex < cells.length ? firstDataIndex : -1;
-
-      return ResponsiveTableItem(
-        action: hasAction && cells.isNotEmpty ? cells.first.child : null,
-        title: cells.length > titleIndex
-            ? cells[titleIndex].child
-            : const Text('-'),
-        subtitle: subtitleIndex >= 0
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('${_columnLabel(subtitleIndex)}: '),
-                  Flexible(child: cells[subtitleIndex].child),
-                ],
-              )
-            : null,
-        fields: [
-          for (var index = firstDataIndex; index < cells.length; index++)
-            if (index != titleIndex &&
-                index != subtitleIndex &&
-                !_isAuditColumn(_columnLabel(index)))
-              ResponsiveTableField(
-                label: _columnLabel(index),
-                value: cells[index].child,
-              ),
-        ],
-      );
-    }).toList();
-  }
-
-  String _columnLabel(int index) {
-    if (index >= widget.columns.length) return '';
-    final label = widget.columns[index].label;
-    if (label is Text && label.data != null) return label.data!;
-    return '';
-  }
-
-  bool _isAuditColumn(String label) {
-    final normalized = label.toLowerCase();
-    return normalized.contains('usuario registro') ||
-        normalized.contains('fecha registro') ||
-        normalized.contains('usuario modific') ||
-        normalized.contains('fecha modific') ||
-        normalized.contains('usuario creaci') ||
-        normalized.contains('fecha creaci') ||
-        normalized.contains('usuario actualiz') ||
-        normalized.contains('fecha actualiz');
-  }
-}
-
-class _MobileTableCard extends StatelessWidget {
-  const _MobileTableCard({required this.item});
-
-  final ResponsiveTableItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final visibleFields =
-        item.fields.where((field) => field.showInMobile).toList();
-
-    return Card(
-      elevation: 2,
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (item.action != null) ...[
-                  SizedBox(width: 44, height: 44, child: item.action),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DefaultTextStyle.merge(
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        child: item.title,
-                      ),
-                      if (item.subtitle != null) ...[
-                        const SizedBox(height: 4),
-                        DefaultTextStyle.merge(
-                          style: TextStyle(
-                            color: Colors.grey.shade700,
-                            fontSize: 13,
-                          ),
-                          child: item.subtitle!,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (visibleFields.isNotEmpty) ...[
-              const Divider(height: 20),
-              ...visibleFields.map(
-                (field) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 128,
-                        child: Text(
-                          field.label,
-                          style: TextStyle(
-                            color: Colors.grey.shade700,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(child: field.value),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
   }
 }

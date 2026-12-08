@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -28,7 +29,7 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/png" href="favicon.png" />
 
   <title>flutter_prueba</title>
   <link rel="manifest" href="manifest.json">
@@ -39,7 +40,7 @@
   </script>
   <!-- This script adds the flutter initialization JS code -->
   <script src="flutter.js" defer></script>
-  
+
   <!-- Habilitar zoom con Ctrl + rueda del mouse -->
   <style>
     body {
@@ -48,7 +49,7 @@
   </style>
   <script>
     // Capturar eventos de rueda antes que Flutter
-    window.addEventListener('wheel', function(e) {
+    window.addEventListener('wheel', function (e) {
       if (e.ctrlKey) {
         // Detener propagación para que Flutter no lo capture
         e.stopImmediatePropagation();
@@ -56,17 +57,18 @@
     }, { capture: true, passive: false });
   </script>
 </head>
+
 <body>
   <script>
-    window.addEventListener('load', function(ev) {
+    window.addEventListener('load', function (ev) {
       const loadApp = {
         serviceWorker: {
           serviceWorkerVersion: serviceWorkerVersion,
         },
-        onEntrypointLoaded: function(engineInitializer) {
+        onEntrypointLoaded: function (engineInitializer) {
           engineInitializer.initializeEngine({
-            renderer: 'html'
-          }).then(function(appRunner) {
+            renderer: 'canvaskit'
+          }).then(function (appRunner) {
             appRunner.runApp();
           });
         }
@@ -79,5 +81,13 @@
       }
     });
   </script>
+  <script>
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        window.dispatchEvent(new Event('resize'));
+      });
+    }
+  </script>
 </body>
+
 </html>
