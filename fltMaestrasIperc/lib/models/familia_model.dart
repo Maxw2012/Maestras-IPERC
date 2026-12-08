@@ -5,7 +5,7 @@ class FamiliaModel {
   final String? vcClase;
   final String? vcSubclase;
   final String vcFamilia;
-  final String vcCodigoFamilia;
+  final String? vcCodigoFamilia;
   final String? vcCrea;
   final String? vcModifica;
   final String? dtCreacion;
@@ -41,7 +41,7 @@ class FamiliaModel {
           : (json['vcSubclase'] ?? json['VcSubclase']),
       vcFamilia: json['vcFamilia'] ?? json['VcFamilia'] ?? '',
       vcCodigoFamilia:
-          json['vcCodigoFamilia'] ?? json['VcCodigoFamilia'] ?? '',
+          json['vcCodigoFamilia'] ?? json['VcCodigoFamilia'],
       vcCrea: json['vcCrea']?.toString().isEmpty == true
           ? null
           : (json['vcCrea'] ?? json['VcCrea']),

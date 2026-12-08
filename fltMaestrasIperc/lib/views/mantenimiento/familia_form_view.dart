@@ -62,7 +62,7 @@ class _FamiliaFormViewState extends State<FamiliaFormView> {
           inClase: inClase,
           inSubclase: inSubclase,
           vcFamilia: _nombreController.text.trim(),
-          vcCodigoFamilia: _codigoController.text.trim(),
+          vcCodigoFamilia: null, //_codigoController.text.trim(),
           vcCrea: usuarioActual,
         );
 
@@ -140,7 +140,7 @@ class _FamiliaFormViewState extends State<FamiliaFormView> {
                   items: clases
                       .map((c) => DropdownMenuItem<int>(
                             value: c.inClase,
-                            child: Text(c.vcClase),
+                            child: Text('${c.vcClase.trim()} (${c.inClase})'),
                           ))
                       .toList(),
                   onChanged: (value) {
@@ -159,7 +159,7 @@ class _FamiliaFormViewState extends State<FamiliaFormView> {
                   items: subclases
                       .map((s) => DropdownMenuItem<int>(
                             value: s.inSubclase,
-                            child: Text(s.vcSubclase),
+                            child: Text('${s.vcSubclase.trim()} (${s.inSubclase})'),
                           ))
                       .toList(),
                   onChanged: (value) =>
@@ -176,16 +176,16 @@ class _FamiliaFormViewState extends State<FamiliaFormView> {
                           ? 'Campo requerido'
                           : null,
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _codigoController,
-                  decoration:
-                      const InputDecoration(labelText: 'Código Familia *'),
-                  validator: (value) =>
-                      (value == null || value.trim().isEmpty)
-                          ? 'Campo requerido'
-                          : null,
-                ),
+                // const SizedBox(height: 12),
+                // TextFormField(
+                //   controller: _codigoController,
+                //   decoration:
+                //       const InputDecoration(labelText: 'Código Familia *'),
+                //   validator: (value) =>
+                //       (value == null || value.trim().isEmpty)
+                //           ? 'Campo requerido'
+                //           : null,
+                // ),
               ],
             ),
           ),

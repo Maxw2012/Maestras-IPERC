@@ -321,7 +321,7 @@ class _FamiliaListViewState extends State<FamiliaListView> {
                           DataCell(SelectableText(
                               familia.vcSubclase ?? familia.inSubclase.toString())),
                           DataCell(SelectableText(familia.vcFamilia)),
-                          DataCell(SelectableText(familia.vcCodigoFamilia)),
+                          DataCell(SelectableText(familia.vcCodigoFamilia ?? '-')),
                           DataCell(
                             SelectableText(familia.vcCrea ?? '-'),
                           ),
