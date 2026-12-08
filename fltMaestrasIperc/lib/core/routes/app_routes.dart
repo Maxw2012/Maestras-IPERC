@@ -4,7 +4,7 @@ import '../../views/auth/login_view.dart';
 import '../../views/auth/no_access_view.dart';
 import '../../views/control_ingreso/control_ingreso_view.dart';
 import '../../views/mantenimiento/dispositivo_list_view.dart';
-import '../../views/mantenimiento/dispositivo_ubicacion_list_view.dart';
+import '../../views/mantenimiento/dispositivo_equipo_list_view.dart';
 import '../../views/mantenimiento/acceso_list_view.dart';
 import '../../views/mantenimiento/equipo_list_view.dart';
 import '../../views/mantenimiento/familia_list_view.dart';
@@ -17,7 +17,7 @@ class AppRoutes {
   static const String servicio = '/servicio';
   static const String ubicacion = '/ubicacion';
   static const String dispositivo = '/dispositivo';
-  static const String dispositivoUbicacion = '/dispositivo-ubicacion';
+  static const String dispositivoUbicacion = '/dispositivo-equipo';
   static const String acceso = '/acceso';
   static const String maestro = '/maestro';
   static const String maestroDetalle = '/maestro-detalle';
@@ -38,7 +38,7 @@ class AppRoutes {
       case AppRoutes.dispositivo:
         return MaterialPageRoute(builder: (_) => const DispositivoListView());
       case AppRoutes.dispositivoUbicacion:
-        return MaterialPageRoute(builder: (_) => const DispositivoUbicacionListView());
+        return MaterialPageRoute(builder: (_) => const DispositivoEquipoListView());
       case AppRoutes.acceso:
         return MaterialPageRoute(builder: (_) => const AccesoListView());
       case AppRoutes.equipo:

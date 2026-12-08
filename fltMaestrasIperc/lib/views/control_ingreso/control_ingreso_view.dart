@@ -30,10 +30,10 @@ class _ControlIngresoViewState extends State<ControlIngresoView> {
       'ruta': '/dispositivo',
     },
     {
-      'titulo': 'Dispositivo-Ubicación',
+      'titulo': 'Dispositivo-Equipo',
       'icono': Icons.device_hub,
       'color': const Color(0xFF7E3878),
-      'ruta': '/dispositivo-ubicacion',
+      'ruta': '/dispositivo-equipo',
     },
     {
       'titulo': 'Acceso',

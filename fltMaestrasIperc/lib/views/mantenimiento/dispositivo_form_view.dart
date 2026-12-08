@@ -33,7 +33,9 @@ class _DispositivoFormViewState extends State<DispositivoFormView> {
     _marcaController = TextEditingController(
       text: widget.dispositivo?.vcMarca ?? '',
     );
-    _estado = widget.dispositivo != null ? widget.dispositivo!.inEstado == 1 : true;
+    _estado = widget.dispositivo != null
+        ? widget.dispositivo!.inEstado == 1
+        : true;
   }
 
   @override
@@ -56,17 +58,14 @@ class _DispositivoFormViewState extends State<DispositivoFormView> {
       bool exito;
 
       if (widget.dispositivo == null) {
-        // Crear nuevo
         final nuevoDispositivo = DispositivoModel(
           vcDispositivo: _dispositivoController.text.trim(),
           vcMAC: _macController.text.trim(),
           vcMarca: _marcaController.text.trim(),
           inEstado: _estado ? 1 : 0,
         );
-        final nuevoId = await controller.registrar(nuevoDispositivo, usuarioActual);
-        exito = nuevoId != null;
+        exito = await controller.registrar(nuevoDispositivo, usuarioActual);
       } else {
-        // Actualizar existente
         final dispositivoActualizado = DispositivoModel(
           inDispositivo: widget.dispositivo!.inDispositivo,
           vcDispositivo: _dispositivoController.text.trim(),
@@ -74,7 +73,8 @@ class _DispositivoFormViewState extends State<DispositivoFormView> {
           vcMarca: _marcaController.text.trim(),
           inEstado: _estado ? 1 : 0,
         );
-        exito = await controller.actualizar(dispositivoActualizado, usuarioActual);
+        exito = await controller.actualizar(
+            dispositivoActualizado, usuarioActual);
       }
 
       if (!mounted) return;
@@ -94,7 +94,8 @@ class _DispositivoFormViewState extends State<DispositivoFormView> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(controller.error ?? 'No se pudo guardar el dispositivo'),
+            content: Text(
+                controller.error ?? 'No se pudo guardar el dispositivo'),
             backgroundColor: Colors.red,
           ),
         );
@@ -121,10 +122,10 @@ class _DispositivoFormViewState extends State<DispositivoFormView> {
 
     return AlertDialog(
       title: Text(isEditing ? 'Editar Dispositivo' : 'Nuevo Dispositivo'),
-      content: Form(
-        key: _formKey,
-        child: SizedBox(
-          width: 400,
+      content: SizedBox(
+        width: 400,
+        child: Form(
+          key: _formKey,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -194,7 +195,7 @@ class _DispositivoFormViewState extends State<DispositivoFormView> {
       ),
       actions: [
         TextButton(
-          onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+          onPressed: _isLoading ? null : () => Navigator.of(context).pop(false),
           child: const Text('Cancelar'),
         ),
         ElevatedButton(

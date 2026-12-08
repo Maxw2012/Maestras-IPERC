@@ -46,20 +46,20 @@ class DispositivoController extends ChangeNotifier {
     }
   }
 
-  Future<int?> registrar(DispositivoModel dispositivo, String vcUsuario) async {
+  Future<bool> registrar(DispositivoModel dispositivo, String vcUsuario) async {
     try {
       cargando = true;
       error = null;
       notifyListeners();
 
-      final nuevoId = await service.registrar(dispositivo, vcUsuario);
-      if (nuevoId != null) {
+      final success = await service.registrar(dispositivo, vcUsuario: vcUsuario);
+      if (success) {
         await listar(vcBuscar: buscar);
       }
-      return nuevoId;
+      return success;
     } catch (e) {
       error = e.toString();
-      return null;
+      rethrow;
     } finally {
       cargando = false;
       notifyListeners();
@@ -72,14 +72,14 @@ class DispositivoController extends ChangeNotifier {
       error = null;
       notifyListeners();
 
-      final success = await service.actualizar(dispositivo, vcUsuario);
+      final success = await service.actualizar(dispositivo, vcUsuario: vcUsuario);
       if (success) {
         await listar(vcBuscar: buscar);
       }
       return success;
     } catch (e) {
       error = e.toString();
-      return false;
+      rethrow;
     } finally {
       cargando = false;
       notifyListeners();
@@ -92,14 +92,14 @@ class DispositivoController extends ChangeNotifier {
       error = null;
       notifyListeners();
 
-      final success = await service.eliminar(inDispositivo, vcUsuario);
+      final success = await service.eliminar(inDispositivo, vcUsuario: vcUsuario);
       if (success) {
         await listar(vcBuscar: buscar);
       }
       return success;
     } catch (e) {
       error = e.toString();
-      return false;
+      rethrow;
     } finally {
       cargando = false;
       notifyListeners();

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_prueba/app_config.dart';
 import 'package:flutter_prueba/controllers/usuario_controller.dart';
 import 'package:flutter_prueba/controllers/dispositivo_controller.dart';
-import 'package:flutter_prueba/controllers/dispositivo_ubicacion_controller.dart';
+import 'package:flutter_prueba/controllers/dispositivo_equipo_controller.dart';
 import 'package:flutter_prueba/controllers/acceso_controller.dart';
 import 'package:flutter_prueba/controllers/familia_controller.dart';
 import 'package:flutter_prueba/controllers/equipo_controller.dart';
@@ -40,7 +40,7 @@ class _MyAppState extends State<MyApp> {
       providers: [
         ChangeNotifierProvider(create: (_) => injector<UsuarioController>()),
         ChangeNotifierProvider(create: (_) => injector<DispositivoController>()),
-        ChangeNotifierProvider(create: (_) => injector<DispositivoUbicacionController>()),
+        ChangeNotifierProvider(create: (_) => injector<DispositivoEquipoController>()),
         ChangeNotifierProvider(create: (_) => injector<AccesoController>()),
         ChangeNotifierProvider(create: (_) => injector<FamiliaController>()),
         ChangeNotifierProvider(create: (_) => injector<EquipoController>()),

@@ -1,26 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_prueba/controllers/dispositivo_ubicacion_controller.dart';
+import 'package:flutter_prueba/controllers/dispositivo_equipo_controller.dart';
 import 'package:flutter_prueba/controllers/dispositivo_controller.dart';
+import 'package:flutter_prueba/controllers/equipo_controller.dart';
 import 'package:flutter_prueba/controllers/usuario_controller.dart';
-import 'package:flutter_prueba/models/dispositivo_ubicacion_model.dart';
+import 'package:flutter_prueba/models/dispositivo_equipo_model.dart';
 import 'package:provider/provider.dart';
 
-class DispositivoUbicacionFormView extends StatefulWidget {
-  final DispositivoUbicacionModel? item;
+class DispositivoEquipoFormView extends StatefulWidget {
+  final DispositivoEquipoModel? item;
 
-  const DispositivoUbicacionFormView({super.key, this.item});
+  const DispositivoEquipoFormView({super.key, this.item});
 
   @override
-  State<DispositivoUbicacionFormView> createState() =>
-      _DispositivoUbicacionFormViewState();
+  State<DispositivoEquipoFormView> createState() =>
+      _DispositivoEquipoFormViewState();
 }
 
-class _DispositivoUbicacionFormViewState
-    extends State<DispositivoUbicacionFormView> {
+class _DispositivoEquipoFormViewState
+    extends State<DispositivoEquipoFormView> {
   final _formKey = GlobalKey<FormState>();
 
   int? _selectedDispositivo;
-  int? _selectedUbicacion;
+  int? _selectedEquipo;
   DateTime? _fechaInicio;
   DateTime? _fechaFinal;
   int _estado = 1;
@@ -46,7 +47,7 @@ class _DispositivoUbicacionFormViewState
       print('Error parseando fecha: $e');
     }
 
-    // Intentar con DateTime.tryParse como fallback
+    // Intentar con DateTime.tryParse como fallback (ISO 8601)
     return DateTime.tryParse(dateStr);
   }
 
@@ -55,12 +56,17 @@ class _DispositivoUbicacionFormViewState
     super.initState();
     if (widget.item != null) {
       _selectedDispositivo = widget.item!.inDispositivo;
-      _selectedUbicacion = widget.item!.inUbicacion;
-      // Parse dates from string
+      _selectedEquipo = widget.item!.inEquipo;
       _fechaInicio = _parseDateFromApi(widget.item!.dtFechaInicio);
       _fechaFinal = _parseDateFromApi(widget.item!.dtFechaFinal);
       _estado = widget.item!.inEstado;
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<DispositivoController>().listar();
+      context.read<EquipoController>().listar();
+    });
   }
 
   Future<void> _selectDate(BuildContext context, bool isInicio) async {
@@ -91,13 +97,19 @@ class _DispositivoUbicacionFormViewState
       return;
     }
 
-    if (_selectedUbicacion == null) {
-      setState(() => _errorMessage = 'Debe seleccionar una ubicación');
+    if (_selectedEquipo == null) {
+      setState(() => _errorMessage = 'Debe seleccionar un equipo');
       return;
     }
 
     if (_fechaInicio == null) {
       setState(() => _errorMessage = 'Debe seleccionar una fecha de inicio');
+      return;
+    }
+
+    if (_fechaFinal != null && _fechaFinal!.isBefore(_fechaInicio!)) {
+      setState(() => _errorMessage =
+          'La fecha final no puede ser menor que la fecha de inicio');
       return;
     }
 
@@ -107,29 +119,32 @@ class _DispositivoUbicacionFormViewState
     });
 
     try {
-      final controller = context.read<DispositivoUbicacionController>();
+      final controller = context.read<DispositivoEquipoController>();
       final usuarioController = context.read<UsuarioController>();
       final usuario = usuarioController.sesion!.vcUsuario;
 
-      final model = DispositivoUbicacionModel(
-        inDispositivoUbicacion: widget.item?.inDispositivoUbicacion,
+      final model = DispositivoEquipoModel(
+        inDispositivoEquipo: widget.item?.inDispositivoEquipo,
         inDispositivo: _selectedDispositivo!,
-        inUbicacion: _selectedUbicacion!,
+        inEquipo: _selectedEquipo!,
+        inEstado: _estado,
         dtFechaInicio: _fechaInicio!.toIso8601String(),
         dtFechaFinal: _fechaFinal?.toIso8601String(),
-        inEstado: _estado,
         vcUsuarioRegistro:
             widget.item == null ? usuario : widget.item!.vcUsuarioRegistro,
         vcUsuarioModificacion: widget.item != null ? usuario : null,
       );
 
+      bool exito;
       if (widget.item == null) {
-        await controller.registrar(model);
+        exito = await controller.registrar(model, usuario);
       } else {
-        await controller.actualizar(model);
+        exito = await controller.actualizar(model, usuario);
       }
 
-      if (mounted) {
+      if (!mounted) return;
+
+      if (exito) {
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -139,19 +154,27 @@ class _DispositivoUbicacionFormViewState
             backgroundColor: Colors.green,
           ),
         );
+      } else {
+        setState(() {
+          _isLoading = false;
+          _errorMessage =
+              controller.error ?? 'No se pudo guardar la asignación';
+        });
       }
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage = e.toString();
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = e.toString();
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final dispositivoController = context.watch<DispositivoController>();
-    // final ubicacionController = context.watch<UbicacionController>();
+    final equipoController = context.watch<EquipoController>();
 
     return Dialog(
       child: Container(
@@ -169,8 +192,8 @@ class _DispositivoUbicacionFormViewState
                   const SizedBox(width: 12),
                   Text(
                     widget.item == null
-                        ? 'Nueva Asignación'
-                        : 'Editar Asignación',
+                        ? 'Nueva Asignación Dispositivo-Equipo'
+                        : 'Editar Asignación Dispositivo-Equipo',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 20,
@@ -221,6 +244,7 @@ class _DispositivoUbicacionFormViewState
                       const SizedBox(height: 8),
                       DropdownButtonFormField<int>(
                         value: _selectedDispositivo,
+                        isExpanded: true,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8)),
@@ -228,11 +252,13 @@ class _DispositivoUbicacionFormViewState
                               horizontal: 16, vertical: 12),
                         ),
                         items: dispositivoController.dispositivos
-                            .where((d) => d.inEstado == 1)
                             .map((dispositivo) {
                           return DropdownMenuItem<int>(
                             value: dispositivo.inDispositivo,
-                            child: Text('${dispositivo.vcMarca} - ${dispositivo.vcMAC}'),
+                            child: Text(
+                              '${dispositivo.vcDispositivo} - ${dispositivo.vcMAC}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           );
                         }).toList(),
                         onChanged: (value) =>
@@ -240,33 +266,34 @@ class _DispositivoUbicacionFormViewState
                         validator: (value) =>
                             value == null ? 'Campo requerido' : null,
                       ),
-                      /*
                       const SizedBox(height: 16),
-                      const Text('Ubicación *',
+                      const Text('Equipo *',
                           style: TextStyle(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<int>(
-                        value: _selectedUbicacion,
+                        value: _selectedEquipo,
+                        isExpanded: true,
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8)),
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),
                         ),
-                        items: ubicacionController.ubicaciones
-                            .where((u) => u.inEstado == 1)
-                            .map((ubicacion) {
+                        items: equipoController.equipos
+                            .map((equipo) {
                           return DropdownMenuItem<int>(
-                            value: ubicacion.inUbicacion,
-                            child: Text(ubicacion.vcUbicacion),
+                            value: equipo.inActivoFijo,
+                            child: Text(
+                              '${equipo.vcActivoFijo}${equipo.vcIdentificacion != null && equipo.vcIdentificacion!.isNotEmpty ? " - ${equipo.vcIdentificacion}" : ""}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           );
                         }).toList(),
                         onChanged: (value) =>
-                            setState(() => _selectedUbicacion = value),
+                            setState(() => _selectedEquipo = value),
                         validator: (value) =>
                             value == null ? 'Campo requerido' : null,
                       ),
-                      */
                       const SizedBox(height: 16),
                       const Text('Fecha Inicio *',
                           style: TextStyle(fontWeight: FontWeight.bold)),
