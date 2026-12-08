@@ -67,7 +67,6 @@ class _FamiliaListViewState extends State<FamiliaListView> {
 
     try {
       List<String> headers = [
-        'ID',
         'Clase',
         'Subclase',
         'Familia',
@@ -76,11 +75,11 @@ class _FamiliaListViewState extends State<FamiliaListView> {
         'Fecha Creacion',
         'Usuario Modifica',
         'Fecha Modificación',
+        'ID',
       ];
 
       List<List<dynamic>> rows = controller.familias.map((familia) {
         return [
-          familia.inFamilia?.toString() ?? '',
           familia.vcClase ?? familia.inClase.toString(),
           familia.vcSubclase ?? familia.inSubclase.toString(),
           familia.vcFamilia,
@@ -89,6 +88,7 @@ class _FamiliaListViewState extends State<FamiliaListView> {
           _formatearFechaConHora(familia.dtCreacion),
           familia.vcModifica ?? '-',
           _formatearFechaConHora(familia.dtFechaModificacion),
+          familia.inFamilia?.toString() ?? '',
         ];
       }).toList();
 
@@ -177,7 +177,7 @@ class _FamiliaListViewState extends State<FamiliaListView> {
                       child: TextField(
                         controller: _searchController,
                         decoration: InputDecoration(
-                          hintText: 'Buscar por nombre de familia...',
+                          hintText: 'Buscar por nombre o código de familia...',
                           prefixIcon: const Icon(Icons.search),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),

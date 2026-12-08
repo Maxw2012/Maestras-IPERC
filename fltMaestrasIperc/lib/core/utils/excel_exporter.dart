@@ -78,9 +78,25 @@ class ExcelExporter {
         }
       }
       
-      // Ajustar ancho de columnas automáticamente
+      // Ajustar ancho de columnas según el contenido
       for (int i = 0; i < headers.length; i++) {
-        sheet.setColumnWidth(i, 20);
+        int maxLength = headers[i].length;
+
+        for (var row in rows) {
+          if (i < row.length) {
+            final length = row[i]?.toString().length ?? 0;
+
+            if (length > maxLength) {
+              maxLength = length;
+            }
+          }
+        }
+
+        // Agregar espacio adicional y establecer un ancho máximo
+        sheet.setColumnWidth(
+          i,
+          (maxLength + 3).clamp(12, 60).toDouble(),
+        );
       }
       
       // Codificar el archivo a bytes (sin descargar automáticamente)
