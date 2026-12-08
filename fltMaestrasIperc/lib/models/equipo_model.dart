@@ -4,7 +4,7 @@ class EquipoModel {
   final String? vcFamilia;
   final String vcActivoFijo;
   final String vcIdentificacion;
-  final String vcCodigoActivoFijo;
+  final String? vcCodigoActivoFijo;
   final int? inMarca;
   final String? vcMarca;
   final int? inModelo;

@@ -101,7 +101,7 @@ class _EquipoListViewState extends State<EquipoListView> {
           equipo.vcFamilia ?? equipo.inFamilia.toString(),
           equipo.vcActivoFijo,
           equipo.vcIdentificacion,
-          equipo.vcCodigoActivoFijo,
+          equipo.vcCodigoActivoFijo ?? '-',
           equipo.vcMarca ?? '-',
           equipo.vcModelo ?? '-',
           equipo.vcSerie ?? '-',
@@ -298,18 +298,18 @@ class _EquipoListViewState extends State<EquipoListView> {
                     ),
                     columns: const [
                       DataColumn(label: Text('Acciones')),
-                      DataColumn(label: Text('ID')),
                       DataColumn(label: Text('Familia')),
+                      DataColumn(label: Text('Marca')),
+                      DataColumn(label: Text('Modelo')),
                       DataColumn(label: Text('Activo Fijo')),
                       DataColumn(label: Text('Identificación')),
                       DataColumn(label: Text('Código')),
-                      DataColumn(label: Text('Marca')),
-                      DataColumn(label: Text('Modelo')),
                       DataColumn(label: Text('Serie')),
                       DataColumn(label: Text('Usuario Crea')),
                       DataColumn(label: Text('Fecha Creación')),
                       DataColumn(label: Text('Usuario Modifica')),
                       DataColumn(label: Text('Fecha Modificación')),
+                      DataColumn(label: Text('ID')),
                     ],
                     rows: equiposFiltrados.map((equipo) {
                       return DataRow(
@@ -338,14 +338,14 @@ class _EquipoListViewState extends State<EquipoListView> {
                             ),
                           ),
                           DataCell(SelectableText(
-                              equipo.inActivoFijo?.toString() ?? '')),
-                          DataCell(SelectableText(
                               equipo.vcFamilia ?? equipo.inFamilia.toString())),
+                              DataCell(SelectableText(equipo.vcMarca ?? '-')),
+                          DataCell(SelectableText(equipo.vcModelo ?? '-')),
                           DataCell(SelectableText(equipo.vcActivoFijo)),
                           DataCell(SelectableText(equipo.vcIdentificacion)),
-                          DataCell(SelectableText(equipo.vcCodigoActivoFijo)),
-                          DataCell(SelectableText(equipo.vcMarca ?? '-')),
-                          DataCell(SelectableText(equipo.vcModelo ?? '-')),
+                          DataCell(
+                              SelectableText(equipo.vcCodigoActivoFijo ?? '-')),
+                          
                           DataCell(SelectableText(equipo.vcSerie ?? '-')),
                           DataCell(SelectableText(equipo.vcCrea ?? '-')),
                           DataCell(
@@ -357,6 +357,8 @@ class _EquipoListViewState extends State<EquipoListView> {
                             SelectableText(
                                 _formatearFechaConHora(equipo.dtModificacion)),
                           ),
+                          DataCell(SelectableText(
+                              equipo.inActivoFijo?.toString() ?? '')),
                         ],
                       );
                     }).toList(),

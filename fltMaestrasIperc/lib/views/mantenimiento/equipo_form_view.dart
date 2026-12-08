@@ -91,7 +91,7 @@ class _EquipoFormViewState extends State<EquipoFormView> {
           inFamilia: inFamilia,
           vcActivoFijo: _nombreController.text.trim(),
           vcIdentificacion: _identificacionController.text.trim(),
-          vcCodigoActivoFijo: _codigoController.text.trim(),
+          vcCodigoActivoFijo: null, //_codigoController.text.trim(),
           inMarca: _selectedMarca,
           inModelo: _selectedModelo,
           vcSerie: vcSerie.isEmpty ? null : vcSerie,
@@ -129,7 +129,8 @@ class _EquipoFormViewState extends State<EquipoFormView> {
           inSAPPM: original.inSAPPM,
         );
 
-        await controller.actualizar(equipoActualizado, vcUsuario: usuarioActual);
+        await controller.actualizar(equipoActualizado,
+            vcUsuario: usuarioActual);
       }
 
       if (mounted) {
@@ -169,10 +170,9 @@ class _EquipoFormViewState extends State<EquipoFormView> {
     final marcas = auxController.marcas;
     final modelos = auxController.modelos;
 
-    final familiaValue =
-        familias.any((f) => f.inFamilia == _selectedFamilia)
-            ? _selectedFamilia
-            : null;
+    final familiaValue = familias.any((f) => f.inFamilia == _selectedFamilia)
+        ? _selectedFamilia
+        : null;
     final marcaValue =
         marcas.any((m) => m.inMarca == _selectedMarca) ? _selectedMarca : null;
     final modeloValue = modelos.any((m) => m.inModelo == _selectedModelo)
@@ -197,7 +197,7 @@ class _EquipoFormViewState extends State<EquipoFormView> {
                       .where((f) => f.inFamilia != null)
                       .map((f) => DropdownMenuItem<int>(
                             value: f.inFamilia!,
-                            child: Text(f.vcFamilia),
+                            child: Text('${f.vcFamilia} (${f.inFamilia})'),
                           ))
                       .toList(),
                   onChanged: (value) =>
@@ -209,31 +209,28 @@ class _EquipoFormViewState extends State<EquipoFormView> {
                 TextFormField(
                   controller: _nombreController,
                   decoration: const InputDecoration(labelText: 'Activo Fijo *'),
-                  validator: (value) =>
-                      (value == null || value.trim().isEmpty)
-                          ? 'Campo requerido'
-                          : null,
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? 'Campo requerido'
+                      : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _identificacionController,
                   decoration:
                       const InputDecoration(labelText: 'Identificación *'),
-                  validator: (value) =>
-                      (value == null || value.trim().isEmpty)
-                          ? 'Campo requerido'
-                          : null,
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? 'Campo requerido'
+                      : null,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
-                  controller: _codigoController,
-                  decoration: const InputDecoration(
-                      labelText: 'Código Activo Fijo *'),
-                  validator: (value) =>
-                      (value == null || value.trim().isEmpty)
-                          ? 'Campo requerido'
-                          : null,
-                ),
+                // TextFormField(
+                //   controller: _codigoController,
+                //   decoration:
+                //       const InputDecoration(labelText: 'Código Activo Fijo *'),
+                //   validator: (value) => (value == null || value.trim().isEmpty)
+                //       ? 'Campo requerido'
+                //       : null,
+                // ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<int>(
                   value: marcaValue,
@@ -242,7 +239,7 @@ class _EquipoFormViewState extends State<EquipoFormView> {
                   items: marcas
                       .map((m) => DropdownMenuItem<int>(
                             value: m.inMarca,
-                            child: Text(m.vcMarca),
+                            child: Text('${m.vcMarca} (${m.inMarca})'),
                           ))
                       .toList(),
                   onChanged: (value) {
@@ -259,11 +256,10 @@ class _EquipoFormViewState extends State<EquipoFormView> {
                   items: modelos
                       .map((m) => DropdownMenuItem<int>(
                             value: m.inModelo,
-                            child: Text(m.vcModelo),
+                            child: Text('${m.vcModelo} (${m.inModelo})'),
                           ))
                       .toList(),
-                  onChanged: (value) =>
-                      setState(() => _selectedModelo = value),
+                  onChanged: (value) => setState(() => _selectedModelo = value),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
