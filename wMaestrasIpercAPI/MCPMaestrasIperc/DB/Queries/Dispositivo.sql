@@ -19,16 +19,14 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SET @inDispositivo = ISNULL((SELECT MAX(inDispositivo) FROM [BD_SSOIPERC].[dbo].[Dispositivo]), 0) + 1;
-
     INSERT INTO [BD_SSOIPERC].[dbo].[Dispositivo]
     (
-        inDispositivo, vcDispositivo, vcMarca, vcMAC, inEstado,
+        vcDispositivo, vcMarca, vcMAC, inEstado,
         vcUsuarioRegistro, dtFechaRegistro
     )
     VALUES
     (
-        @inDispositivo, @vcDispositivo, @vcMarca, @vcMAC, @inEstado,
+        @vcDispositivo, @vcMarca, @vcMAC, @inEstado,
         @vcUsuarioRegistro, GETDATE()
     );
 
